@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Video Speaker Studio</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brandmark">◈</span><div><strong>Video Speaker Studio</strong><small>Local multi-speaker transcription & subtitle editor</small></div></div>
+    <div class="top-actions"><span id="saveStatus" class="save-status"></span><span id="appVersion" class="save-status" aria-label="App version"></span><span class="local-label">● LOCAL</span></div>
+  </header>
+  <main class="shell">
+    <section class="intro" id="intro">
+      <div class="eyebrow">PROJECT WORKSPACE</div>
+      <h1>Watch the video. Follow the conversation.</h1>
+      <p>Upload a recording, detect speakers, edit their names, and export transcripts with video timestamps, Unix milliseconds, or both.</p>
+    </section>
+    <section class="setup-grid">
+      <div class="pane upload-pane">
+        <div class="pane-title"><span class="step">1</span><h2>Video</h2></div>
+        <div class="dropzone" id="dropzone" role="button" tabindex="0">
+          <div class="drop-icon">↑</div>
+          <b>Choose or drop a video here</b>
+          <span>MP4 / WebM recommended for playback · MOV, MKV, AVI also accepted</span>
+          <input type="file" id="videoFile" accept="video/*,.mkv,.avi,.m4v" hidden />
+        </div>
+        <div class="file-line"><span id="fileName">No recording loaded</span><span id="duration"></span></div>
+      </div>
+      <div class="pane settings-pane">
+        <div class="pane-title"><span class="step">2</span><h2>Transcription settings</h2></div>
+        <div class="settings-row">
+          <label>Whisper model<select id="model"><option>tiny</option><option>base</option><option selected>small</option><option>medium</option><option>large-v3</option></select></label>
+          <label>Compute<select id="device"><option value="auto">Auto GPU / CPU</option><option value="cuda">NVIDIA GPU</option><option value="cpu">CPU</option></select></label>
+          <label>Language<select id="language"><option value="auto">Auto detect</option><option value="en">English</option><option value="bn">Bengali</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="hi">Hindi</option></select></label>
+        </div>
+        <label class="toggle"><input type="checkbox" id="diarize" checked /> <span><b>Detect multiple speakers</b><small>diarize (open-source, CPU) · no API key · generates Speaker 1, Speaker 2, …</small></span></label>
+        <div id="diarizeSettings">
+          <div class="settings-row two">
+            <label>Min speakers (optional)<input id="minSpeakers" type="number" min="1" max="50" placeholder="Auto" /></label>
+            <label>Max speakers (optional)<input id="maxSpeakers" type="number" min="1" max="50" placeholder="Auto" /></label>
+          </div>
+          <small class="help">No Hugging Face account or API key needed for diarization. The open-source speaker detector runs on your computer and automatically estimates speaker count. It may struggle with overlapping voices.</small>
+        </div>
+        <div class="time-range-panel">
+          <strong>Transcribe a selected video range</strong>
+          <p class="muted small-text">Leave both empty to process the entire video. Use HH:MM:SS.mmm, MM:SS, or seconds. All resulting timestamps stay aligned to the original video.</p>
+          <div class="range-inputs">
+            <label>From (video time)<input id="transcribeStart" placeholder="00:00:00" spellcheck="false" /></label>
+            <label>To (video time)<input id="transcribeEnd" placeholder="End of video" spellcheck="false" /></label>
+          </div>
+          <div class="range-actions"><button type="button" id="setTranscribeStart" class="ghost small">↳ Start at playhead</button><button type="button" id="setTranscribeEnd" class="ghost small">↳ End at playhead</button><button type="button" id="clearTranscribeRange" class="ghost small">Entire video</button></div>
+          <small id="transcribeRangeLabel" class="help">Entire video selected.</small>
+        </div>
+        <button id="transcribeBtn" class="primary full" disabled>Start transcription + speaker detection</button>
+      </div>
+    </section>
+    <div id="statusBox" class="status-box hidden" role="status"></div>
+
+    <section id="workspace" class="workspace hidden">
+      <div class="workspace-head"><div><div class="eyebrow">REVIEW & EDIT</div><h2>Synced video transcript</h2></div><span id="segmentStats" class="muted"></span></div>
+      <div class="split-layout">
+        <div class="video-column">
+          <div class="pane video-card">
+            <video id="video" controls preload="metadata" playsinline></video>
+            <div class="video-footer"><span id="currentClock">00:00:00.000</span><span class="muted">Click a transcript line to jump to that moment</span></div>
+            <div class="video-actions"><label class="toggle compact"><input type="checkbox" id="showCaptions" /><span>Show captions on video</span></label><button id="jumpStart" class="ghost small">↶ Start</button></div>
+          </div>
+          <div class="pane speakers-pane">
+            <div class="section-row"><h3>Speakers</h3><button id="addSpeaker" class="ghost small">+ Add speaker</button></div>
+            <p class="muted small-text">Rename once to update that speaker throughout the transcript and exports. You can also correct a speaker on individual lines.</p>
+            <div id="speakerNames" class="speaker-grid"><span class="muted">Detected speakers will appear here.</span></div>
+          </div>
+        </div>
+        <div class="pane transcript-pane">
+          <div class="section-row"><h3>Transcript</h3><label class="toggle compact"><input type="checkbox" id="follow" checked /><span>Follow playback</span></label></div>
+          <div class="transcript-tools"><input id="search" type="search" placeholder="Search spoken words…" /><select id="speakerFilter"><option value="">All speakers</option></select></div>
+          <div class="merge-toolbar" aria-label="Merge dialogue controls">
+            <div class="merge-hint"><strong id="mergeCount">0 selected</strong><small>Select 2 or more consecutive lines from the same speaker to make one longer dialogue. Edit punctuation afterward if needed.</small></div>
+            <div class="merge-actions"><button type="button" id="clearMerge" class="ghost small" disabled>Clear selection</button><button type="button" id="mergeBtn" class="primary small" disabled>Merge selected lines</button></div>
+          </div>
+          <div id="transcriptRows" class="transcript-rows"><div class="empty">Upload a video and run transcription to see timestamped text.</div></div>
+          <div class="transcript-bottom"><span class="muted">Edit any line or speaker ID; changes are saved locally.</span><button id="saveBtn" class="ghost small">Save edits</button></div>
+        </div>
+      </div>
+      <section class="pane export-pane">
+        <div class="section-row"><div><div class="eyebrow">FINAL OUTPUT</div><h3>Export transcript & video</h3></div><span class="muted">Names and text edits included</span></div>
+        <div class="export-grid">
+          <label>Transcript format<select id="format"><option value="csv">CSV — Excel / pandas</option><option value="json">JSON — structured</option><option value="jsonl">JSONL — one row per line</option><option value="tsv">TSV</option><option value="txt">TXT — readable transcript</option><option value="srt">SRT — video captions</option><option value="vtt">VTT — web captions</option></select></label>
+          <fieldset class="timestamp-box"><legend>Include timestamps</legend>
+            <label class="toggle"><input id="includeVideoTime" type="checkbox" checked /><span>Video time (00:01:20.500)</span></label>
+            <label class="toggle"><input id="includeUnixTime" type="checkbox" /><span>Unix milliseconds</span></label>
+            <small class="help">Check either one or both. Unix time needs the recording start time below.</small>
+          </fieldset>
+          <label>Detail level<select id="granularity"><option value="segments">Speaker turns / phrases</option><option value="words">Individual words (original alignment)</option></select></label>
+        </div>
+        <div class="export-range-panel">
+          <label class="toggle"><input type="checkbox" id="exportUseRange" /><span><b>Export only a selected time range</b><small>Unchecked = all available transcript lines. A line overlapping a range boundary is kept whole.</small></span></label>
+          <div id="exportRangeControls" class="hidden">
+            <div class="range-inputs">
+              <label>From (original video time)<input id="exportStart" placeholder="00:00:00" spellcheck="false" /></label>
+              <label>To (original video time)<input id="exportEnd" placeholder="End of video" spellcheck="false" /></label>
+            </div>
+            <div class="range-actions"><button type="button" id="copyTranscribeRange" class="ghost small">Use transcription range</button><button type="button" id="setExportStart" class="ghost small">Start at playhead</button><button type="button" id="setExportEnd" class="ghost small">End at playhead</button></div>
+          </div>
+        </div>
+        <div class="origin-panel">
+          <div><strong>Optional recording start time</strong><p class="muted small-text">Required only for Unix timestamps. This must represent the actual recording start, not the file modification time. Include a timezone.</p></div>
+          <div class="origin-controls"><label>ISO 8601 with timezone<input id="originIso" placeholder="2026-11-18T17:00:00-05:00" spellcheck="false" /></label><span class="or">or</span><label>Unix start (milliseconds)<input id="originUnix" placeholder="e.g. 1795039200000" inputmode="numeric" /></label></div>
+        </div>
+        <div class="download-row"><button id="exportBtn" class="primary">↓ Download transcript</button><span id="formatHint" class="muted small-text">Captions use video-relative time, even when Unix is selected above.</span></div>
+        <hr class="separator" />
+        <div class="section-row"><div><strong>Video with subtitles</strong><p class="muted small-text">Use your reviewed speaker names and corrected transcript.</p></div><div class="video-export-actions"><button id="muxBtn" class="ghost">MP4 + selectable subtitles</button><button id="burnBtn" class="ghost">MP4 + burned-in captions</button></div></div>
+        <div id="renderLink"></div>
+      </section>
+    </section>
+    <footer>Files and inference stay on the computer running this Python app. A model download may be required the first time you run it. Video timestamps refer to the original file even when processing only a time range. Unix timestamps require a user-supplied recording start time.</footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

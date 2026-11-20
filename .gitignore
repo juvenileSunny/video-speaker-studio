@@ -1,0 +1,49 @@
+# NEVER commit private local media/transcripts, even in public projects
+workspace/
+.update_backups/
+*.mp4
+*.m4v
+*.mov
+*.mkv
+*.webm
+*.avi
+*.wav
+*.flac
+*.mp3
+*.srt
+*.vtt
+*.jsonl
+# Local JSON transcript files must live in workspace/; only commit deliberate fixtures
+
+# Local Python environments and caches
+.venv/
+venv/
+venv*/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.pyright/
+.DS_Store
+Thumbs.db
+
+# Local models / datasets / large binaries
+models/
+checkpoints/
+.cache/
+huggingface/
+*.onnx
+*.safetensors
+*.pt
+*.pth
+
+# Release artifacts and scratch
+build/
+dist/
+*.zip
+*.log

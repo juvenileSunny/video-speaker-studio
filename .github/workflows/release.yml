@@ -1,0 +1,41 @@
+name: Publish release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check version, tests, and syntax
+        run: |
+          python -m unittest discover -s tests -v
+          python -m compileall -q app.py transcript_utils.py scripts
+          python -c "from pathlib import Path; import os; assert os.environ['GITHUB_REF_NAME'] == 'v' + Path('VERSION').read_text().strip(), 'Tag must match VERSION'"
+      - name: Build full ZIP and optional previous-version patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          PREVIOUS="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          if [[ -n "$PREVIOUS" ]]; then
+            python scripts/build_release.py --tag "$GITHUB_REF_NAME" --base-ref "$PREVIOUS" --out dist
+          else
+            python scripts/build_release.py --tag "$GITHUB_REF_NAME" --out dist
+          fi
+          ls -lh dist
+      - name: Publish versioned GitHub Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt \
+            --title "Video Speaker Studio $GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag
