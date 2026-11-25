@@ -8,25 +8,389 @@
 <title>Video Speaker Studio — Local-first transcription workspace</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--surface:#121d2e;--surface2:#18273b;--edge:#2e4157;--text:#edf5ff;--muted:#abc1d5;--accent:#5be0ca;--focus:#bdfdf3}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 60% 26% at 60% 0%,#184451 0%,transparent 74%),var(--bg);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:4px}.wrap{max-width:1140px;margin:0 auto;padding:0 26px}.nav{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 0;border-bottom:1px solid var(--edge)}.brand{font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:12px;font-size:18px}.logo{background:linear-gradient(140deg,#5be0ca,#67aafa);color:#0b1220;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:24px}.navlinks{display:flex;gap:24px;color:var(--muted);font-size:14px}.navlinks a:hover{color:#fff}.hero{padding:85px 0 54px;display:grid;grid-template-columns:1.05fr .95fr;gap:45px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:800}.dot{width:8px;height:8px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 5px #5be0ca19}h1{font-size:clamp(38px,5.3vw,68px);line-height:1.08;letter-spacing:-.055em;margin:20px 0}h1 em{color:var(--accent);font-style:normal}p{margin:0 0 20px}.lead{font-size:18px;color:#c2d3e0;max-width:550px}.buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}.btn{display:inline-flex;gap:9px;align-items:center;justify-content:center;background:var(--accent);color:#07161c;padding:13px 21px;border-radius:10px;font-weight:750;font-size:14px;border:1px solid #8ef2df}.btn:hover{background:#8bf1e1}.btn.ghost{color:#dfeeff;background:transparent;border-color:#45637d}.btn.ghost:hover{background:#152b3d}.micro{font-size:13px;color:var(--muted);margin-top:18px}.window{background:#101e30;border:1px solid #3a5870;border-radius:18px;box-shadow:0 40px 95px #0006;overflow:hidden;transform:rotate(1deg)}.window-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #375069;padding:13px 17px;font-size:12px;color:var(--muted)}.traffic{display:flex;gap:6px}.traffic i{width:8px;height:8px;border-radius:50%;background:#5e7889}.traffic i:first-child{background:#f2838d}.traffic i:nth-child(2){background:#f2bf78}.window-content{display:grid;grid-template-columns: 1fr 1.1fr;gap:13px;padding:15px}.videoarea{border-radius:10px;background:linear-gradient(120deg,#182c42,#0e1a2a);min-height:245px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#94b2c8}.play{font-size:35px;width:67px;height:67px;border:1px solid #496d87;background:#1c3447;border-radius:50%;display:grid;place-items:center;color:var(--accent)}.track{width:80%;height:5px;background:#40556b;border-radius:10px;overflow:hidden}.track:before{content:"";display:block;width:40%;height:100%;background:var(--accent)}.lines{display:flex;flex-direction:column;gap:10px}.line{background:#1c3045;border:1px solid #304a62;border-radius:9px;padding:11px}.time{color:var(--accent);font:11px/1.4 ui-monospace,monospace}.speaker{font-size:12px;font-weight:800;margin:4px 0}.words{font-size:12px;color:#c6d9e8;line-height:1.5}.stats{border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding:26px 0;display:flex;gap:32px;justify-content:space-between;flex-wrap:wrap;color:#c5d4e4}.stats strong{color:#fff}section.detail{padding:75px 0}.section-intro{max-width:760px}.section-intro h2,.steps h2{font-size:36px;line-height:1.18;letter-spacing:-.035em;margin:11px 0 14px}.section-intro p{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-top:32px}.feature{padding:24px;background:linear-gradient(160deg,#17273b,#101b2a);border:1px solid var(--edge);border-radius:14px}.feature b{font-size:17px;display:block;margin:9px 0}.feature p{color:var(--muted);font-size:14px;margin:0}.feature .symbol{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:#224a54;color:var(--accent);font-size:20px}.steps{padding:60px 0 80px}.steps ol{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;list-style:none;padding:0;margin:28px 0}.steps li{border-left:2px solid var(--accent);padding:5px 15px}.steps li small{display:block;font-size:12px;font-weight:750;color:var(--accent);margin-bottom:8px}.steps li b{display:block;margin-bottom:6px}.steps li p{font-size:14px;color:var(--muted);margin:0}.setup{background:#111f30;border:1px solid var(--edge);padding:30px;border-radius:16px;display:grid;grid-template-columns:1fr 1.1fr;gap:25px;align-items:center}.setup h3{font-size:27px;letter-spacing:-.025em;margin:0 0 10px}.setup p{color:var(--muted)}pre{background:#08121e;border:1px solid #2d4860;border-radius:11px;padding:20px;color:#aee9e0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.8}.note{font-size:13px;color:var(--muted)}footer{border-top:1px solid var(--edge);color:var(--muted);padding:30px 0 55px;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:13px}footer a{text-decoration:underline;text-underline-offset:3px}@media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:52px}.window{transform:none;max-width:650px}.grid{grid-template-columns:repeat(2,1fr)}.steps ol{grid-template-columns:repeat(2,1fr)}.setup{grid-template-columns:1fr}}@media(max-width:550px){.navlinks{gap:10px;font-size:12px}.navlinks a:nth-child(1){display:none}.window-content{grid-template-columns:1fr}.videoarea{min-height:170px}.grid,.steps ol{grid-template-columns:1fr}.hero{gap:24px}.wrap{padding:0 19px}section.detail{padding:50px 0}h1{font-size:42px}}
+
+.nav{flex-wrap:wrap}.navlinks{flex-wrap:wrap;gap:12px 20px}.navlinks a:nth-child(1){display:inline}
+.trial-section{padding:60px 0;border-top:1px solid var(--edge)}.trial-heading span{color:var(--accent);font-size:12px;letter-spacing:.12em;font-weight:800}.trial-heading h2{font-size:clamp(28px,4vw,36px);line-height:1.2;margin:12px 0 20px}.trial-section p{max-width:850px}.trial-section a{text-decoration:underline;text-underline-offset:3px}.trial-muted,.trial-sources{color:var(--muted)}.trial-sources{font-size:13px}
+.trial-steps{display:grid;gap:16px}.trial-steps>div{display:flex;align-items:flex-start;gap:18px;padding:18px;border:1px solid var(--edge);border-radius:12px;background:var(--surface)}.trial-steps b{color:var(--accent)}.trial-steps p{margin:0}.trial-note,.trial-advice{padding:18px;background:var(--surface2);border-left:3px solid var(--accent);margin:22px 0}
+.trial-test-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:26px 0}.trial-test{padding:22px;border:1px solid var(--edge);border-radius:12px;background:var(--surface)}.trial-test-top{display:flex;justify-content:space-between;gap:10px}.trial-test-top label{display:flex;align-items:flex-start;gap:10px;cursor:pointer}.trial-test-top span{color:var(--accent)}.trial-test p{margin:14px 0 0;color:var(--muted);font-size:14px}.trial-test.is-done{border-color:var(--accent)}[hidden]{display:none!important}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shrink:0}.trial-advisor{display:grid;grid-template-columns:1fr 1fr;gap:20px}.trial-advisor label{display:block;margin-bottom:8px}select,#share-link{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--edge);border-radius:8px;padding:12px;width:100%;min-width:0}button{font:inherit;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--bg);border-radius:8px;padding:10px 16px}select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.trial-model-table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px}.trial-model-table th,.trial-model-table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--edge)}code{overflow-wrap:anywhere;color:var(--accent)}.share-panel{margin-top:35px;padding-top:20px;border-top:1px solid var(--edge)}#share-options{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0}#share-options label{display:flex;align-items:center;gap:8px}.copy-row{display:flex;gap:10px;margin:8px 0 12px}.copy-row button{flex-shrink:0}.skip{position:absolute;left:16px;top:-100px;padding:12px;background:var(--surface);z-index:5}.skip:focus{top:10px}
+@media(max-width:650px){.trial-test-list,.trial-advisor{grid-template-columns:1fr}.copy-row{flex-direction:column}footer{flex-wrap:wrap}.navlinks{font-size:13px}.trial-section{padding:42px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<a class="skip" href="#top">Skip to content</a>
 <div class="wrap">
-<header class="nav"><a class="brand" href="#top"><span class="logo" aria-hidden="true">◈</span>Video Speaker Studio</a><nav class="navlinks" aria-label="Main navigation"><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#install">Setup</a><a id="navRepo" href="https://github.com/juvenileSunny/video-speaker-studio">GitHub ↗</a></nav></header>
+<header class="nav">
+<a class="brand" href="#top">
+<span class="logo" aria-hidden="true">◈</span>Video Speaker Studio</a>
+<nav class="navlinks" aria-label="Main navigation">
+<a href="#why">Why I built it</a>
+<a href="#features">Features</a>
+<a href="#install">Setup</a>
+<a href="#feature-tests">Try it</a>
+<a href="#models">Hardware</a>
+<a href="https://juvenilesunny.github.io/#projects">Portfolio</a>
+</nav>
+</header>
 <main id="top">
-<section class="hero"><div><span class="eyebrow"><span class="dot"></span> LOCAL-FIRST SPEECH INTELLIGENCE</span><h1>Watch the video.<br><em>Follow every voice.</em></h1><p class="lead">Transcribe conversations, detect speakers, rename and merge dialogue, and export clean transcripts with video and Unix timestamps. Your recordings stay on your computer.</p><div class="buttons"><a class="btn" id="downloadLink" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Get the app ↗</a><a class="btn ghost" id="codeLink" href="https://github.com/juvenileSunny/video-speaker-studio">View source code ↗</a></div><div class="micro">Free &amp; open source · Python 3.11 · Windows setup scripts · No paid API required</div></div><div class="window" aria-label="Illustration of the video and transcript layout"><div class="window-top"><div class="traffic"><i></i><i></i><i></i></div><b>Video Speaker Studio</b><span>● LOCAL</span></div><div class="window-content"><div class="videoarea"><span class="play">▶</span><div class="track"></div><small>00:02:03 / 00:12:45</small></div><div class="lines"><div class="line"><div class="time">00:02:00.500</div><div class="speaker">Speaker 1</div><div class="words">Can everyone hear me?</div></div><div class="line"><div class="time">00:02:04.300</div><div class="speaker">Speaker 2</div><div class="words">Yes, loud and clear.</div></div><div class="line"><div class="time">00:02:07.120</div><div class="speaker">Speaker 1</div><div class="words">Great, let's get started.</div></div></div></div></div></section>
-<div class="stats"><span><strong>2</strong> editable timestamp references</span><span><strong>7</strong> transcript output formats</span><span><strong>Local</strong> speech inference</span><span><strong>No</strong> speaker-ID API token</span></div>
-<section id="features" class="detail"><div class="section-intro"><span class="eyebrow">MADE FOR REAL REVIEW WORKFLOWS</span><h2>From recording to usable transcript</h2><p>Go beyond a plain speech-to-text file. The workspace keeps the video and transcript connected, while you decide what the final record should say.</p></div><div class="grid"><article class="feature"><div class="symbol">▶</div><b>Side-by-side review</b><p>Follow the spoken words while the video plays. Click transcript lines to jump to the exact moment.</p></article><article class="feature"><div class="symbol">♙</div><b>Multiple speakers</b><p>Automatically diarize speaker turns, then replace generic labels with your own names or numbers.</p></article><article class="feature"><div class="symbol">≋</div><b>Merge short dialogue</b><p>Combine consecutive lines from the same person into a complete, editable phrase.</p></article><article class="feature"><div class="symbol">◷</div><b>Precise ranges</b><p>Transcribe or export just the part of the recording you need without losing the original video timeline.</p></article><article class="feature"><div class="symbol">⇄</div><b>Two clocks, your choice</b><p>Export relative video offsets, absolute Unix milliseconds, or both. Unix time requires your recording start.</p></article><article class="feature"><div class="symbol">↓</div><b>Flexible exports</b><p>Download CSV, JSON, JSONL, TXT, TSV, SRT, VTT, or render a video with subtitle tracks.</p></article></div></section>
-<section id="workflow" class="steps"><span class="eyebrow">SIMPLE PROCESS</span><h2>Four steps from upload to export</h2><ol><li><small>01</small><b>Upload a video</b><p>Pick a supported recording and optional time range.</p></li><li><small>02</small><b>Run local models</b><p>Transcribe the audio and estimate speaker changes.</p></li><li><small>03</small><b>Review &amp; name</b><p>Watch, fix mistakes, assign names, and merge lines.</p></li><li><small>04</small><b>Export clean data</b><p>Choose format, range, timestamps, and captions.</p></li></ol></section>
-<section id="install" class="detail" style="padding-top:10px"><div class="setup"><div><span class="eyebrow">LOCAL WINDOWS & PYTHON SETUP</span><h3>Runs locally.<br>Built with Python.</h3><p>Download the ZIP from GitHub Releases. Install Python 3.11 and FFmpeg, then run the Windows setup script.</p><a class="btn ghost" id="guideLink" href="https://github.com/juvenileSunny/video-speaker-studio#installation">See full setup guide ↗</a></div><div><pre>winget install --id Gyan.FFmpeg -e
-
-# Extract the release ZIP
-setup_windows.bat
-run_windows.bat
-
-# Open http://127.0.0.1:5050</pre><div class="note">The app is a local Python backend, not an online transcription demo. Model weights may download on first use. <strong>The interface illustration above uses sample text.</strong></div></div></div></section>
-</main>
-<footer><span>Video Speaker Studio · Open-source project · MIT License · v0.1.0</span><span><a id="footerRepo" href="https://github.com/juvenileSunny/video-speaker-studio">Source &amp; issues</a> · <a id="footerRelease" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Releases</a></span></footer>
+<section class="hero">
+<div>
+<span class="eyebrow">
+<span class="dot">
+</span> LOCAL-FIRST SPEECH INTELLIGENCE</span>
+<h1>Watch the video.<br>
+<em>Follow every voice.</em>
+</h1>
+<p class="lead">A local workspace for reviewing recorded conversations. Generate a transcript, check it against the video, correct words and speaker labels, and export reviewed data for communication research.</p>
+<div class="buttons">
+<a class="btn" id="downloadLink" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Get the app ↗</a>
+<a class="btn ghost" id="codeLink" href="https://github.com/juvenileSunny/video-speaker-studio">View source code ↗</a>
 </div>
+<div class="micro">Free &amp; open source · Python 3.11 · Windows setup scripts · No paid API required</div>
+</div>
+<div class="window" aria-label="Illustration of the video and transcript layout">
+<div class="window-top">
+<div class="traffic">
+<i>
+</i>
+<i>
+</i>
+<i>
+</i>
+</div>
+<b>Video Speaker Studio</b>
+<span>● LOCAL</span>
+</div>
+<div class="window-content">
+<div class="videoarea">
+<span class="play">▶</span>
+<div class="track">
+</div>
+<small>00:02:03 / 00:12:45</small>
+</div>
+<div class="lines">
+<div class="line">
+<div class="time">00:02:00.500</div>
+<div class="speaker">Speaker 1</div>
+<div class="words">Can everyone hear me?</div>
+</div>
+<div class="line">
+<div class="time">00:02:04.300</div>
+<div class="speaker">Speaker 2</div>
+<div class="words">Yes, loud and clear.</div>
+</div>
+<div class="line">
+<div class="time">00:02:07.120</div>
+<div class="speaker">Speaker 1</div>
+<div class="words">Great, let's get started.</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<div class="stats">
+<span>
+<strong>2</strong> editable timestamp references</span>
+<span>
+<strong>7</strong> transcript output formats</span>
+<span>
+<strong>Local</strong> speech inference</span>
+<span>
+<strong>No</strong> speaker-ID API token</span>
+</div>
+<section id="why" class="detail" aria-labelledby="why-title">
+  <div class="section-intro">
+    <span class="eyebrow">WHY I BUILT THIS</span>
+
+    <h2 id="why-title">
+      A transcript is a starting point for research.
+    </h2>
+
+    <p>
+      I built Video Speaker Studio to support researchers studying
+      communication through recorded conversations. Before analyzing
+      an interaction, they need to establish what was said, who said
+      it, and when it happened.
+    </p>
+
+    <p>
+      Automated transcription and speaker detection help create a first
+      draft, but they can misinterpret words, assign dialogue to the
+      wrong speaker, or split a statement into disconnected fragments.
+      Researchers still need to inspect the recording and correct
+      those mistakes.
+    </p>
+
+    <p>
+      I wanted to bring that review process into one workspace:
+      watch the video alongside its transcript, edit the text,
+      correct speaker labels, and merge related dialogue.
+      Researchers can then export the reviewed material in the
+      format and time range needed for their analysis.
+    </p>
+
+    <p>
+      The goal is to make the path from a recording to
+      researcher-reviewed data easier to manage, while keeping
+      human judgment central to the process.
+    </p>
+  </div>
+</section>
+<section id="features" class="detail">
+<div class="section-intro">
+<span class="eyebrow">MADE FOR REAL REVIEW WORKFLOWS</span>
+<h2>From recording to usable transcript</h2>
+<p>Go beyond a plain speech-to-text file. The workspace keeps the video and transcript connected, while you decide what the final record should say.</p>
+</div>
+<div class="grid">
+<article class="feature">
+<div class="symbol">▶</div>
+<b>Side-by-side review</b>
+<p>Follow the spoken words while the video plays. Click transcript lines to jump to the exact moment.</p>
+</article>
+<article class="feature">
+<div class="symbol">♙</div>
+<b>Multiple speakers</b>
+<p>Automatically diarize speaker turns, then replace generic labels with your own names or numbers.</p>
+</article>
+<article class="feature">
+<div class="symbol">≋</div>
+<b>Merge short dialogue</b>
+<p>Combine consecutive lines from the same person into a complete, editable phrase.</p>
+</article>
+<article class="feature">
+<div class="symbol">◷</div>
+<b>Precise ranges</b>
+<p>Transcribe or export just the part of the recording you need without losing the original video timeline.</p>
+</article>
+<article class="feature">
+<div class="symbol">⇄</div>
+<b>Two clocks, your choice</b>
+<p>Export relative video offsets, absolute Unix milliseconds, or both. Unix time requires your recording start.</p>
+</article>
+<article class="feature">
+<div class="symbol">↓</div>
+<b>Flexible exports</b>
+<p>Download CSV, JSON, JSONL, TXT, TSV, SRT, VTT, or render a video with subtitle tracks.</p>
+</article>
+</div>
+</section>
+<section id="workflow" class="steps">
+<span class="eyebrow">SIMPLE PROCESS</span>
+<h2>Four steps from upload to export</h2>
+<ol>
+<li>
+<small>01</small>
+<b>Upload a video</b>
+<p>Pick a supported recording and optional time range.</p>
+</li>
+<li>
+<small>02</small>
+<b>Run local models</b>
+<p>Transcribe the audio and estimate speaker changes.</p>
+</li>
+<li>
+<small>03</small>
+<b>Review &amp; name</b>
+<p>Watch, fix mistakes, assign names, and merge lines.</p>
+</li>
+<li>
+<small>04</small>
+<b>Export clean data</b>
+<p>Choose format, range, timestamps, and captions.</p>
+</li>
+</ol>
+</section>
+<section class="trial-section" id="install" aria-labelledby="install-title">
+      <div class="trial-heading">
+<span>01 / SETUP</span>
+<h2 id="install-title">Start with a short video</h2>
+</div>
+      <div class="trial-steps">
+        <div>
+<b>1</b>
+<p>Install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">64-bit Python 3.11</a> and <a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener noreferrer">FFmpeg</a>; verify <code>ffmpeg -version</code> works in a new terminal.</p>
+</div>
+        <div>
+<b>2</b>
+<p>Download and extract the latest app ZIP. Run <code>setup_windows.bat</code> (once) and then <code>run_windows.bat</code>. If you already use a supported Python environment, follow the README's existing-venv instructions instead.</p>
+</div>
+        <div>
+<b>3</b>
+<p>Open <code>http://127.0.0.1:5050</code> <strong>on the same computer running the app</strong>. Upload a 30–90 second video with two distinct voices, if available. Initial model downloads require an internet connection.</p>
+</div>
+      </div>
+      <p class="trial-note">For a first run, select <strong>Small</strong>, <strong>Auto GPU/CPU</strong>, and <strong>Detect multiple speakers</strong>. On Windows, use Chrome or Edge to view the synchronized player and transcript.</p>
+    </section>
+<section class="trial-section" id="feature-tests" aria-labelledby="test-title">
+      <div class="trial-heading">
+<span>02 / HANDS-ON TESTS</span>
+<h2 id="test-title">What to try</h2>
+</div>
+      <p class="trial-muted">Check off each task while testing the installed app. Progress lasts for this page session.</p>
+      <div id="test-list" class="trial-test-list">
+        <article class="trial-test" data-feature="diarization">
+<div class="trial-test-top">
+<label>
+<input type="checkbox" class="trial-done"> <strong>Automatic speaker detection</strong>
+</label>
+<span>01</span>
+</div>
+<p>Transcribe a clip with two speakers. Confirm that the transcript identifies separate voices as <code>Speaker 1</code> and <code>Speaker 2</code>. Listen for any speaker switches or misattributed lines.</p>
+</article>
+        <article class="trial-test" data-feature="rename">
+<div class="trial-test-top">
+<label>
+<input type="checkbox" class="trial-done"> <strong>Rename speakers</strong>
+</label>
+<span>02</span>
+</div>
+<p>In the <strong>Speakers</strong> panel, change <code>Speaker 1</code> to <code>Alex</code> and <code>Speaker 2</code> to <code>Jordan</code> (or any labels). Verify that their names update in the transcript and export. If one line is assigned incorrectly, fix it using that line's speaker selector.</p>
+</article>
+        <article class="trial-test" data-feature="merge">
+<div class="trial-test-top">
+<label>
+<input type="checkbox" class="trial-done"> <strong>Merge fragmented dialogue</strong>
+</label>
+<span>03</span>
+</div>
+<p>Find two or more <strong>consecutive lines by the same speaker</strong>, check their <strong>Merge</strong> boxes, then click <strong>Merge selected lines</strong>. Verify that they become one editable sentence with the original starting and ending video times. Keep a copy before merging; there is currently no Undo Merge.</p>
+</article>
+        <article class="trial-test" data-feature="compare">
+<div class="trial-test-top">
+<label>
+<input type="checkbox" class="trial-done"> <strong>Compare Whisper model sizes</strong>
+</label>
+<span>04</span>
+</div>
+<p>Transcribe the <strong>same short clip</strong> using <code>small</code> and <code>medium</code>. On a capable computer, also try <code>large-v3</code>. Note processing time, words corrected, and whether the model ran on GPU or CPU. <strong>Export each run first</strong> or re-upload the clip as a separate project to preserve comparisons.</p>
+</article>
+        <article class="trial-test" data-feature="export">
+<div class="trial-test-top">
+<label>
+<input type="checkbox" class="trial-done"> <strong>Export video and Unix timestamps</strong>
+</label>
+<span>05</span>
+</div>
+<p>Export <strong>CSV or JSON</strong> with both <strong>Video time</strong> and <strong>Unix milliseconds</strong> selected. Unix time requires the real recording start time with a timezone; don't substitute the file modification date. Also export just a selected time range.</p>
+</article>
+        <article class="trial-test" data-feature="subtitles">
+<div class="trial-test-top">
+<label>
+<input type="checkbox" class="trial-done"> <strong>Create subtitles</strong>
+</label>
+<span>06</span>
+</div>
+<p>Export <code>.srt</code> and <code>.vtt</code>, then try an MP4 with selectable or burned-in subtitles. Check whether captions follow video playback. Subtitles always use video-relative time, not Unix milliseconds.</p>
+</article>
+      </div>
+      <p id="testProgress" class="trial-muted" aria-live="polite">Complete the checklist as you test the app.</p>
+      <button type="button" id="showAllTests" class="trial-text-button" hidden>Show all available tests</button>
+    </section>
+<section class="trial-section" id="models" aria-labelledby="models-title">
+      <div class="trial-heading">
+<span>03 / HARDWARE CHECK</span>
+<h2 id="models-title">Which Whisper model can this PC run?</h2>
+</div>
+      <p>Official OpenAI Whisper specifications provide approximate VRAM requirements. The app actually uses <strong>faster-whisper with quantization</strong>, which can require less memory. The estimates are a guide, not a compatibility guarantee.</p>
+      <div class="trial-advisor">
+        <div>
+          <label for="gpuType">Compute available</label>
+          <select id="gpuType">
+<option value="unknown">I'm not sure</option>
+<option value="nvidia">NVIDIA GPU</option>
+<option value="cpu">CPU only / other GPU</option>
+</select>
+        </div>
+        <div>
+          <label for="vram">Dedicated NVIDIA GPU VRAM</label>
+          <select id="vram">
+<option value="0">Unknown / no NVIDIA GPU</option>
+<option value="1">1 GB</option>
+<option value="2">2 GB</option>
+<option value="4">4 GB</option>
+<option value="6">6 GB</option>
+<option value="8">8 GB</option>
+<option value="10">10 GB</option>
+<option value="12">12 GB</option>
+<option value="16">16 GB</option>
+<option value="24">24 GB</option>
+</select>
+        </div>
+      </div>
+      <p id="modelAdvice" class="trial-advice" aria-live="polite">Choose the compute hardware above to see guidance.</p>
+      <table class="trial-model-table">
+        <thead>
+<tr>
+<th>OpenAI model</th>
+<th>Reference VRAM</th>
+<th>In supplied app guide?</th>
+</tr>
+</thead>
+        <tbody>
+          <tr>
+<td>Tiny</td>
+<td>~1 GB</td>
+<td>Yes</td>
+</tr>
+          <tr>
+<td>Base</td>
+<td>~1 GB</td>
+<td>Yes</td>
+</tr>
+          <tr>
+<td>Small</td>
+<td>~2 GB</td>
+<td>Yes</td>
+</tr>
+          <tr>
+<td>Medium</td>
+<td>~5 GB</td>
+<td>Yes</td>
+</tr>
+          <tr>
+<td>Large / Large-v3</td>
+<td>~10 GB</td>
+<td>Yes (Large-v3)</td>
+</tr>
+          <tr>
+<td>Turbo</td>
+<td>~6 GB</td>
+<td>No — future option</td>
+</tr>
+        </tbody>
+      </table>
+      <p class="trial-note">
+<strong>Find your GPU's memory on Windows:</strong> Open Task Manager → Performance → GPU → <em>Dedicated GPU memory</em>. If you have NVIDIA tools installed, use <code>nvidia-smi --query-gpu=name,memory.total --format=csv,noheader</code> in Command Prompt. <strong>A website cannot reliably read a visitor's GPU VRAM</strong>, so this guide asks you to enter it.</p>
+      <p class="trial-sources" id="modelSourceStatus">Reference snapshot from the supplied guide. Consult the linked documentation for updates; this page does not fetch live specifications.</p>
+      <p class="trial-sources">Sources: <a href="https://github.com/openai/whisper#available-models-and-languages" target="_blank" rel="noopener noreferrer">OpenAI Whisper model table</a> and <a href="https://github.com/SYSTRAN/faster-whisper#benchmark" target="_blank" rel="noopener noreferrer">faster-whisper benchmarks</a>. Values are documented reference estimates, not live-scraped hardware tests.</p>
+    </section>
+</main>
+<footer>
+<span>Video Speaker Studio · Open-source project · MIT License · v0.1.0</span>
+<span>
+<a id="footerRepo" href="https://github.com/juvenileSunny/video-speaker-studio">Source &amp; issues</a> · <a id="footerRelease" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Releases</a>
+</span>
+<a href="https://juvenilesunny.github.io/#projects">Back to portfolio</a>
+</footer>
+</div>
+<script>
+(() => {
+ const tasks=[...document.querySelectorAll('.trial-test')];
+ const valid=new Set(tasks.map(t=>t.dataset.feature));
+ const focus=(new URLSearchParams(location.search).get('focus')||'').split(',').filter(x=>valid.has(x));
+ const all=document.getElementById('showAllTests');
+ tasks.forEach(t=>t.hidden=focus.length>0&&!focus.includes(t.dataset.feature));
+ all.hidden=!tasks.some(t=>t.hidden);
+ function progress(){const visible=tasks.filter(t=>!t.hidden);document.getElementById('testProgress').textContent=visible.filter(t=>t.querySelector('input').checked).length+' of '+visible.length+' visible tasks completed.';}
+ tasks.forEach(t=>t.querySelector('input').addEventListener('change',e=>{t.classList.toggle('is-done',e.target.checked);progress();}));
+ all.addEventListener('click',()=>{tasks.forEach(t=>t.hidden=false);all.hidden=true;progress();});progress();
+ const gpu=document.getElementById('gpuType'),vram=document.getElementById('vram');
+ function advice(){vram.disabled=gpu.value!=='nvidia';let message='Try a short clip with Tiny or Base first, then compare accuracy and processing time before choosing a larger model.';if(gpu.value==='cpu')message='For a CPU trial, start with Tiny or Base. Larger models may run more slowly. GPU VRAM estimates do not describe CPU memory requirements.';if(gpu.value==='nvidia')message=Number(vram.value)?'You selected '+vram.value+' GB of dedicated VRAM. Compare this with the reference table and leave room for other applications. Actual faster-whisper memory usage varies with quantization, batch size, and additional workloads. This is not a compatibility guarantee.':'Select your dedicated NVIDIA VRAM to compare with the reference table. This page does not detect or test your hardware.';document.getElementById('modelAdvice').textContent=message;}
+ gpu.addEventListener('change',advice);vram.addEventListener('change',advice);advice();
+})();
+</script>
 </body>
 </html>
