@@ -2,14 +2,14 @@
 
 ## Short card
 
-**Video Speaker Studio** — A local-first video transcription and review application that pairs a synchronized video player with multi-speaker diarization, editable speaker labels, dialogue merging, and exports with video-relative or Unix timestamps. Built with Python, Flask, faster-whisper, and a browser interface.
+**Video Speaker Studio** — A local, open-source video transcription and review tool for speaker-attributed conversation analysis. It combines synchronized video playback, editable speech and speaker labels, word-click dialogue splitting, merging, recording metadata inspection, and timestamped data exports.
 
-**Suggested tags:** Python · Flask · Speech Recognition · Speaker Diarization · JavaScript · FFmpeg · Local AI
+**Suggested tags:** Python · Flask · Faster-Whisper · Speaker Diarization · JavaScript · FFmpeg · Local AI
 
-**Buttons:** `View GitHub` → repository home; `Download` → GitHub Releases; `Project page` → GitHub Pages showcase.
+**Links:** [Repository](https://github.com/juvenileSunny/video-speaker-studio) · [Downloads](https://github.com/juvenileSunny/video-speaker-studio/releases/latest) · [Project showcase](https://juvenilesunny.github.io/video-speaker-studio/)
 
 ## Longer summary
 
-Built a local video analysis interface that synchronizes playback and speech transcription while detecting speaker turns. The editor lets users name detected speakers, correct dialogue, merge fragmented speech into full sentences, transcribe and export chosen video ranges, and download transcripts in structured data and subtitle formats. Supports dual timestamp references (video clock and absolute Unix milliseconds), with explicit recording-time metadata for reproducible analysis. The pipeline uses open-source local inference without requiring a hosted speech API.
+Built a human-in-the-loop transcription interface to help communication researchers inspect and correct AI-generated speech data against source video. The system combines local automatic speech recognition with voice diarization, supports speaker renaming and reassignment, and lets reviewers merge fragmented speech or split dialogue at a selected word using original model timing with manual playback-based adjustment. A collapsible recording metadata panel allows researchers to inspect candidate creation dates and populate editable ISO 8601 and Unix timestamps. Reviewed transcripts can be exported as data, subtitle files, or captioned video, allowing integration with independently synchronized behavioral telemetry.
 
-**Important claim boundary:** Don't claim validated speaker accuracy, speed benchmarks, GPU throughput, or a production SaaS deployment unless you measure and document them. GitHub Pages is a static showcase and download gateway; the transcription application is run locally.
+The interface runs locally rather than relying on a paid remote speech service. It does not claim validated recognition accuracy or measured throughput, and metadata candidates must be independently verified for absolute-time analysis. GitHub Pages is a static information site, not the running inference application.

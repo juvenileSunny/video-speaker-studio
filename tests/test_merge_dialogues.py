@@ -12,16 +12,16 @@ from transcript_utils import merge_segment_rows, export_transcript
 class MergeDialoguesTests(unittest.TestCase):
     def setUp(self):
         self.rows = [
-            {"id": 1, "start": 120.5, "end": 121.2, "speaker_id": "S1", "text": "This is a"},
-            {"id": 2, "start": 121.4, "end": 122.3, "speaker_id": "S1", "text": "complete example"},
-            {"id": 3, "start": 122.4, "end": 123.8, "speaker_id": "S1", "text": "sentence."},
+            {"id": 1, "start": 120.5, "end": 121.2, "speaker_id": "S1", "text": "The immune"},
+            {"id": 2, "start": 121.4, "end": 122.3, "speaker_id": "S1", "text": "system protects"},
+            {"id": 3, "start": 122.4, "end": 123.8, "speaker_id": "S1", "text": "the body."},
             {"id": 4, "start": 124.1, "end": 126.3, "speaker_id": "S2", "text": "Exactly."},
         ]
 
     def test_merge_three_with_original_times(self):
         updated, merged = merge_segment_rows(self.rows, [2, 0, 1])
         self.assertEqual(len(updated), 2)
-        self.assertEqual(merged['text'], 'This is a complete example sentence.')
+        self.assertEqual(merged['text'], 'The immune system protects the body.')
         self.assertEqual((merged['start'], merged['end']), (120.5, 123.8))
         self.assertEqual(merged['speaker_id'], 'S1')
         self.assertEqual(merged['source_ids'], [1, 2, 3])
@@ -32,7 +32,7 @@ class MergeDialoguesTests(unittest.TestCase):
         first, merged = merge_segment_rows(self.rows, [0, 1])
         second, merged2 = merge_segment_rows(first, [0, 1])
         self.assertEqual(merged2['source_ids'], [1, 2, 3])
-        self.assertEqual(merged2['text'], 'This is a complete example sentence.')
+        self.assertEqual(merged2['text'], 'The immune system protects the body.')
         self.assertEqual(len(second), 2)
 
     def test_merge_prevents_different_speakers(self):
@@ -61,23 +61,23 @@ class MergeDialoguesTests(unittest.TestCase):
         result, _ = merge_segment_rows(self.rows, [0, 1, 2])
         project = {
             'original_filename':'meeting.mp4', 'video_start_utc':'2026-11-18T17:00:00-05:00',
-            'duration_seconds':600, 'speakers':{'S1':'Speaker 1','S2':'Speaker 2'},
+            'duration_seconds':600, 'speakers':{'S1':'Researcher','S2':'Participant'},
             'segments':result, 'words':[]
         }
         csv_text, _, _ = export_transcript(project,'csv','both')
         entries = list(csv.DictReader(io.StringIO(csv_text)))
         self.assertEqual(len(entries),2)
-        self.assertEqual(entries[0]['speaker_name'],'Speaker 1')
+        self.assertEqual(entries[0]['speaker_name'],'Researcher')
         self.assertEqual(entries[0]['video_start'],'00:02:00.500')
         self.assertEqual(entries[0]['video_end'],'00:02:03.800')
         self.assertEqual(int(entries[0]['unix_start_ms']),1795039200000+120500)
         self.assertEqual(int(entries[0]['unix_end_ms']),1795039200000+123800)
-        self.assertEqual(entries[0]['text'],'This is a complete example sentence.')
+        self.assertEqual(entries[0]['text'],'The immune system protects the body.')
         data, _, _ = export_transcript(project,'json','video')
         self.assertEqual(len(json.loads(data)['entries']),2)
         srt, _, _ = export_transcript(project,'srt','video')
         self.assertIn('00:02:00,500 --> 00:02:03,800',srt)
-        self.assertIn('Speaker 1: This is a complete example sentence.',srt)
+        self.assertIn('Researcher: The immune system protects the body.',srt)
 
 if __name__ == '__main__':
     unittest.main()

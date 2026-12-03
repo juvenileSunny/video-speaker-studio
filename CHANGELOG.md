@@ -1,21 +1,42 @@
 # Changelog
 
-All notable changes are documented here. Version numbers follow [Semantic Versioning](https://semver.org/). During the `0.x` stage, interfaces may change between minor releases.
+This project uses [Semantic Versioning](https://semver.org/). Minor releases during initial 0.x development may change interfaces.
+
+## [0.2.0] — 2026-12-02 (planned release)
+
+### Added
+- Contextual word-click dialogue splitting with a single floating menu.
+- Split boundaries suggested from original speech recognition word timestamps.
+- Manual split-time entry, nearby playback, and video playhead timing controls when reviewing alignment.
+- Embedded recording timestamp extraction using FFprobe, including existing saved projects.
+- A collapsed metadata panel with selectable timestamp candidates and their sources.
+- User-approved metadata autofill and synchronized, editable ISO 8601 / Unix millisecond fields.
+- Regression tests for splitting, timestamp alignment, exports, and recording metadata.
+
+### Changed
+- Reviewed phrase exports and subtitles reflect saved split boundaries; original word alignment remains separate.
+- Frontend version indicator and versioned static asset URLs assist with troubleshooting stale server/browser versions.
+- Recording origin can be supplied without manually formatting a timestamp when a usable embedded candidate exists.
+
+### Compatibility and limitations
+- No new Python dependencies are required for these features. Existing projects can be reused without retranscription.
+- Detected metadata is a candidate, not proof of capture time. User approval is required.
+- Word alignment is estimated; manual verification is needed when a precise boundary matters.
+- Development checks: 43 Python tests passed, one Flask integration test skipped; browser interaction tests used mocked API responses. Full live inference across target environments is not validated.
 
 ## [0.1.0] — 2026-11-19
 
-Initial public-ready source package, based on the working local Video Speaker Studio prototype.
+First public source distribution of the local application.
 
 ### Features
-- Local browser video player with synchronized, editable multi-speaker transcript.
-- `faster-whisper` speech recognition plus token-free `diarize` speaker detection.
-- Manual speaker naming and per-line speaker corrections.
-- Transcription time ranges, export time ranges, and dual (video/Unix) timestamp choices.
-- Multi-line, same-speaker dialogue merging.
-- TXT/CSV/TSV/JSON/JSONL/SRT/VTT transcript export and optional subtitle MP4.
-- Windows install scripts, release packaging, versioned patch updater, CI tests, and static project page.
+- Synchronized browser playback and editable speaker-attributed speech transcripts.
+- Local speech recognition through faster-whisper and diarization without an API token.
+- Speaker renaming, individual row corrections, adjacent same-speaker merges.
+- Selected transcription/export intervals and relative or absolute timestamps.
+- Text and structured transcript downloads, subtitle files, and captioned MP4 output.
+- Windows setup, CI, release packaging, patch tools, and a project showcase.
 
-### Known limitations
-- Only model-free Python tests have been run for the packaged application. No full end-to-end multi-speaker test on a user's hardware was performed during packaging.
-- Source-only releases; Python, FFmpeg, and initial model downloads must be set up separately.
-- No undo for merges; preserve `workspace/` backups.
+### Limitations at release
+- Packaged checks did not cover a full live multi-speaker inference run on user hardware.
+- Source distribution requires separate Python, FFmpeg, and initial model setup.
+- Merges had no undo control; backing up saved projects was recommended.

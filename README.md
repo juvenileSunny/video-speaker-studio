@@ -1,44 +1,48 @@
 # Video Speaker Studio
 
-**Turn videos into searchable, speaker-labeled transcripts and subtitles — on your own computer.**
+**Local video transcription, speaker diarization, and audio-aligned transcript editing.**
 
-Upload a video, transcribe its speech, identify different speakers, review the words alongside playback, and export the result in the format you need. The app starts with neutral labels such as **Speaker 1** and **Speaker 2**. Keep those labels, rename them, or correct them line by line.
+Video Speaker Studio converts recorded conversations into searchable, editable transcripts and subtitles. It combines speech recognition and speaker diarization with a synchronized video player so that users can inspect the original recording, correct speaker assignments, and export reviewed data for further analysis.
 
-**Local-first · Open source · No paid speech API required · Windows-friendly**
+**Local-first · Open source · No paid speech API · Windows-friendly**
 
-[Get started](#quick-start) · [Use the app](#how-to-use-it) · [Subtitle options](#create-subtitles) · [Export formats](#export-formats-and-timestamps) · [Updates](#update-the-app) · [Troubleshooting](#troubleshooting)
+[Download](https://github.com/juvenileSunny/video-speaker-studio/releases/latest) · [Installation](#quick-start) · [User guide](#how-to-use-it) · [Timestamps](#export-formats-and-timestamps) · [Troubleshooting](#troubleshooting)
 
-> **Release status:** `v0.1.0` is an early release. Automated tests cover the app's editing and export logic, but speech accuracy, speaker detection, and hardware compatibility vary. The AI pipeline has not been validated end to end on every supported system.
+> Current documentation: v0.2.0. This is an early-stage application. Automated tests cover editing, timestamp conversion, and exports; recognition quality and hardware compatibility vary.
+
+## Why this project exists
+
+Communication researchers often need more than an automatically generated transcript. A spoken sentence may be fragmented into multiple lines, attributed to the wrong speaker, or combined with a different speaker's words. These errors need to be corrected against the source recording before the data can be analyzed. Video Speaker Studio provides that human review step and retains the timeline needed to connect speech with other observations, such as behavioral telemetry from virtual reality experiments.
+
+The same workflow is useful for interviews, meetings, podcasts, classroom recordings, and other spoken media. No predefined speaker roles are required.
 
 ## What you can do
 
-- **Transcribe videos:** Generate text from spoken audio in a video.
-- **Detect multiple speakers:** Automatically assign generic labels (`Speaker 1`, `Speaker 2`, …) when speaker detection is enabled. The estimated number of speakers can be constrained.
-- **Choose speaker names:** Leave the automatically assigned labels, rename them to any name or identifier, or change a particular line's speaker assignment.
-- **Review as you watch:** Play the video beside the transcript, click a line to jump to its timestamp, and edit mistakes.
-- **Combine broken phrases:** Merge adjacent lines from the same speaker into a complete sentence, then edit the wording.
-- **Work with selected time ranges:** Transcribe or export just a section of a video while keeping times aligned with the original recording.
-- **Create subtitles:** Export `.srt` or `.vtt` caption files, or produce an MP4 with selectable or burned-in subtitles.
-- **Export transcript data:** Choose TXT, CSV, TSV, JSON, or JSONL with video-relative time, Unix milliseconds, or both.
-
-Use it for interviews, conversations, meetings, lessons, tutorials, podcasts, recordings, or any other video with spoken audio. **It does not require a particular topic, role, or predefined speaker name.**
+- Transcribe videos with faster-whisper (tiny, base, small, medium, or large-v3) using CPU or compatible NVIDIA GPU hardware.
+- Detect distinct voices locally with diarize, with optional speaker-count constraints. Rename or manually assign speaker labels.
+- Review text next to the video, seek to a dialogue, follow playback, search text, and filter by speaker.
+- Correct transcript text and merge consecutive lines attributed to the same speaker.
+- **Split a dialogue by clicking a word.** The contextual menu uses the stored word alignment to suggest an audio boundary, with manual timing and playback controls.
+- Process or export a selected interval while retaining original video timestamps.
+- **Inspect embedded video metadata** and select a candidate recording timestamp to populate editable ISO 8601 and Unix millisecond fields.
+- Export reviewed phrases or original word alignment as structured data, subtitles, or subtitled video.
 
 ## Quick start
 
 ### Requirements
 
-- **Python 3.11 (64-bit)** — recommended for the included dependencies. A Python 3.15 virtual environment is not compatible with the current setup.
-- **FFmpeg and FFprobe** available on your system `PATH`.
-- A web browser (Chrome or Edge recommended).
-- An internet connection for initial package and model downloads. After setup, transcription and diarization run locally.
+- 64-bit Python 3.11 is recommended; the Windows installer specifically uses this version to avoid incompatible dependency wheels.
+- FFmpeg and FFprobe on the system PATH.
+- A modern browser (Chrome or Edge recommended).
+- Internet access for the initial dependency and model downloads. Inference subsequently runs locally with the downloaded models.
 
-Install FFmpeg on Windows using PowerShell or Command Prompt:
+Install FFmpeg on Windows, if needed:
 
 ```powershell
 winget install --id Gyan.FFmpeg -e
 ```
 
-Close and reopen the terminal after installation. Confirm both tools are available:
+Open a new terminal and verify:
 
 ```powershell
 ffmpeg -version
@@ -47,26 +51,21 @@ ffprobe -version
 
 ### Windows: easiest installation
 
-1. Download a full project ZIP from [GitHub Releases](../../releases/latest) and extract it.
-2. Open the extracted folder and run **`setup_windows.bat`**. It creates a dedicated Python 3.11 `.venv` and installs dependencies.
-3. Run **`run_windows.bat`** to start the application.
-4. Open **http://127.0.0.1:5050** in your browser.
+1. Download the full source package from [GitHub Releases](https://github.com/juvenileSunny/video-speaker-studio/releases/latest) and extract it.
+2. Run `setup_windows.bat` to create the Python 3.11 environment and install the dependencies.
+3. Run `run_windows.bat` to launch the server.
+4. Visit http://127.0.0.1:5050 in your browser.
 
-If you already use a working Python 3.11 virtual environment, you **do not** need to create another one:
+If you already have a compatible environment, activate it and run the following from the project directory:
 
 ```powershell
-# Activate your own environment first (replace the path)
-C:\path\to\your-venv\Scripts\activate
-
-# Open the app folder
-cd C:\path\to\video-speaker-studio
 python -m pip install -r requirements.txt
 python app.py
 ```
 
 ### Linux or macOS
 
-Python 3.11 and FFmpeg must already be installed; dependency compatibility can vary by operating system.
+Install Python 3.11 and FFmpeg first. Dependency compatibility may differ across operating systems.
 
 ```bash
 python3.11 -m venv .venv
@@ -75,89 +74,76 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open **http://127.0.0.1:5050**. You can run speech recognition on CPU; an NVIDIA GPU may accelerate compatible configurations. If GPU setup fails, choose **CPU** in the app. The default speaker detector runs on CPU.
-
-**First run:** The speech and speaker models may download weights before processing the first video. There is no Hugging Face API-token field in the default setup, and the software does not send videos to a hosted speech-recognition API.
+Open http://127.0.0.1:5050. Speech recognition supports CPU and compatible NVIDIA GPU configurations; the default speaker detector runs on CPU. Choose CPU if GPU initialization fails. The initial model downloads may take time. No hosted transcription API or Hugging Face token is required by the default workflow.
 
 ## How to use it
 
 ### 1. Upload and transcribe
 
-1. Open the app in your browser and upload a video. MP4 and WebM usually work best for browser playback; other supported video formats may be processed even if your browser cannot play them directly.
-2. Select the transcription model, language, and CPU/GPU mode.
-3. Enable **Detect multiple speakers** if the video has more than one voice. Set optional minimum or maximum speaker counts only if useful.
-4. Optionally choose **From** and **To** video times. Leave both blank to transcribe the entire video.
-5. Click **Start transcription + speaker detection**, then review the result when processing finishes.
+Upload a recording. MP4 and WebM are recommended for browser playback; MOV, MKV, AVI, and M4V are also accepted, although browser codec support varies. Choose the recognition model, language, and compute device. Enable speaker detection for multi-speaker recordings and optionally specify the expected speaker count range. Set From/To times if only a section is needed. Start transcription and review the result.
 
-### 2. Review and name speakers
+### 2. Review the transcript
 
-The app initially shows labels like these:
+The application labels detected voices rather than identifying individuals. Rename a speaker in the speaker panel to update its display name throughout the transcript. Change the dropdown on an individual dialogue to correct its assignment. Edit text directly. Click the timestamp or row outside the text editor to seek to the corresponding audio. Caption preview uses the reviewed dialogue.
 
-```text
-[00:00:04.200 – 00:00:06.100] Speaker 1: Can everyone hear me?
-[00:00:06.400 – 00:00:07.800] Speaker 2: Yes, loud and clear.
-[00:00:08.000 – 00:00:09.600] Speaker 1: Great. Let's get started.
-```
+### 3. Merge or split dialogue
 
-This is **illustrative example text**, not a bundled transcript. Speaker numbers indicate different voices estimated by the model; they are **not verified identities**.
+To merge, check two or more adjacent dialogue lines with the same speaker ID and select **Merge selected lines**. The merged line spans the selected lines' original times and combines their text without AI rewriting.
 
-In the **Speakers** panel, edit a speaker's label once to change it throughout the transcript and subsequent exports. You can enter a real name, initials, a role, a number, or leave `Speaker 1` and `Speaker 2` unchanged. For a wrongly attributed line, change its speaker using the line's speaker dropdown. Edit transcription text directly in the line editor.
+To split, click the word that should start the second line. A single floating menu offers **Split before** that word. The suggested boundary is derived from original word-level alignment, rather than the proportion of text on each side. For example, an illustrative dialogue spanning 2–8 seconds may split at 5.4 seconds if the second phrase starts there. The resulting ranges are 2–5.4 and 5.4–8 seconds.
 
-Click a transcript line to seek to that moment in the video. Enable the caption preview to follow the edited transcript while watching.
+Expand the timing controls if the suggested boundary needs correction. Listen near the boundary or pause the video at the intended position and choose **Use playhead**. The playhead is the current video playback time. You can also enter a timestamp manually. If the stored alignment is uncertain (for example, after substantial text editing), the app requires a valid manual boundary. The first word cannot be used to create an empty first dialogue. Click outside the menu or press Escape to dismiss it.
 
-### 3. Merge lines into complete sentences
+Review both new lines and change their speaker assignments if necessary. Splitting and merging do not modify the source video. Back up `workspace/` before extensive editing; do not assume edits have an undo history.
 
-Select the **Merge** checkboxes beside **two or more consecutive lines from the same speaker**, then click **Merge selected lines**. The combined line uses the earliest selected start time and latest end time, and its text remains editable.
+### 4. Inspect recording metadata (optional)
 
-Merging does not automatically rewrite the words or correct punctuation. There is currently **no Undo Merge** feature, so back up the `workspace/` folder before doing extensive editing.
+In the export section, expand **Video metadata**, immediately above the optional recording start time fields. FFprobe inspects new uploads; older projects can be inspected when the panel is opened. Choose an embedded timestamp candidate and review its source. Click **Use video metadata** to fill the ISO 8601 and Unix millisecond fields. Both fields can be edited, and valid edits update the corresponding representation.
 
-### 4. Download the result
+The application does not automatically accept a timestamp. Embedded dates can refer to capture, encoding, conversion, or finalization, depending on the source device. A file downloaded from a cloud service may retain the original embedded metadata, but its local file creation time is not evidence of capture time. Dates without a usable timezone cannot be applied automatically. If no candidate is available, continue with video-relative timestamps or enter a verified recording start manually.
 
-In the **Export** section, choose:
+### 5. Export the reviewed data
 
-- **Format:** Text, data, or subtitle file.
-- **Detail level:** Speaker turns/phrases (includes edited and merged dialogue) or original word-level alignment.
-- **Timestamps:** Check **Video time**, **Unix milliseconds**, or **both** for text/data exports.
-- **Range:** Optionally export only a selected interval from the existing transcript.
-
-Click **Download transcript**. To create an MP4 video with captions, use the **MP4 + selectable subtitles** or **MP4 + burned-in captions** controls.
+Choose a format, timestamp mode, and detail level. Speaker turns/phrases contain edited, split, and merged dialogue; original word-level output retains model alignment and may not reflect later corrections. Choose a range if needed, then download the transcript. For captioned MP4s, choose selectable subtitles or burned-in captions.
 
 ## Create subtitles
 
-| Output | When to use it |
+| Output | Purpose |
 | --- | --- |
-| **SRT (`.srt`)** | Common subtitle format for video players and video editors. |
-| **WebVTT (`.vtt`)** | Captions for HTML5 video and many web platforms. |
-| **MP4 with selectable subtitles** | Caption track can be turned on or off in players that support it. |
-| **MP4 with burned-in captions** | Caption text is rendered into the picture and cannot be turned off. |
+| SRT | Caption file for compatible editors and players |
+| WebVTT | Web video captions |
+| MP4 + selectable subtitles | Separate caption track in a video container |
+| MP4 + burned-in captions | Text rendered permanently into the video |
 
-Subtitle cues use **video-relative timestamps**, so they stay synchronized with playback. For subtitles based on your corrections, export **Speaker turns / phrases** rather than original word alignment. Text transcripts and subtitles are generated from your edited speaker labels and transcript lines.
+Caption times are relative to the original media, regardless of any recording start supplied for Unix exports. Review captions before publication.
 
 ## Export formats and timestamps
 
-| Format | Video time | Unix milliseconds | Both | Typical use |
-| --- | :---: | :---: | :---: | --- |
-| TXT | ✓ | ✓ | ✓ | Readable transcript |
-| CSV / TSV | ✓ | ✓ | ✓ | Spreadsheets and data analysis |
-| JSON / JSONL | ✓ | ✓ | ✓ | Applications, scripts, and pipelines |
-| SRT / VTT | ✓ | — | — | Subtitles synchronized to video |
-| Subtitled MP4 | ✓ | — | — | Video with captions |
+| Format | Video time | Unix milliseconds | Both |
+| --- | :---: | :---: | :---: |
+| TXT | Yes | Yes | Yes |
+| CSV / TSV | Yes | Yes | Yes |
+| JSON / JSONL | Yes | Yes | Yes |
+| SRT / VTT | Yes | No | No |
+| Subtitled MP4 | Yes | No | No |
 
-**Video time** is measured from the start of the uploaded video, such as `00:01:25.750`. **Unix time** is an absolute timestamp: to calculate it, enter the **real recording start time**, with a timezone, or supply the recording-start Unix milliseconds.
+Video time is elapsed time from the beginning of the uploaded recording. Unix time represents an absolute date and time as milliseconds since the Unix epoch. For absolute exports, a trustworthy recording origin is required:
 
 ```text
 unix_timestamp_ms = recording_start_unix_ms + round(video_time_seconds * 1000)
 ```
 
-You may select **both timestamp checkboxes** for a CSV, JSON, TSV, TXT, or JSONL export. Unix timestamps cannot be inferred reliably from the date you uploaded the file. If you transcribe from `00:02:00` to `00:05:30`, transcript timestamps still refer to that portion of the **original video**, not a new 0-second timeline. If a phrase overlaps an export boundary, the app retains the complete phrase.
+For example, with a verified recording origin of `2026-11-18T22:00:00Z` (`1795039200000`), a dialogue starting at 25 seconds has a Unix timestamp of `1795039225000`.
 
-**Note:** Original word-level alignment is preserved separately. It might not reflect later phrase editing or merging; use the phrase-level output for the reviewed transcript.
+If the recording origin is unknown, leave the origin fields blank and select video time. A common event shared with timestamped external telemetry can help establish the origin by subtracting the video's elapsed event time from the external event timestamp. The app does not automatically correct clock drift between devices.
+
+Partial transcription retains the original timeline. Range exports keep a complete phrase if it overlaps a selected boundary rather than inventing a text split.
 
 ## Update the app
 
-Close the application and **back up `workspace/`** before updating.
+Stop the server and back up `workspace/` before replacing application files. Keep the saved media, speaker labels, and transcripts separate from the source distribution.
 
-**If you installed from a Git clone:**
+For an existing Git checkout with a clean working tree:
 
 ```bash
 git pull --ff-only
@@ -165,85 +151,80 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-**If you downloaded a ZIP:** Go to [GitHub Releases](../../releases/latest). You can install the newest full ZIP into a fresh folder and copy your existing `workspace/` there, or apply a patch that **exactly matches** the `VERSION` file of your installed app:
+For ZIP installations, use the latest full source package or a version-matched patch from [Releases](https://github.com/juvenileSunny/video-speaker-studio/releases/latest). A full package can be installed in a new directory and the existing `workspace/` copied into it. If a patch from v0.1.0 to v0.2.0 is published, the included updater can apply it:
 
 ```powershell
-python scripts\apply_patch.py "C:\path\to\patch-v0.1.0-to-v0.1.1.zip"
-python -m pip install -r requirements.txt
-python app.py
+python scripts\apply_patch.py "C:\path\to\patch-v0.1.0-to-v0.2.0.zip"
 ```
 
-The patch updater checks your installed version, backs up replaced files under `.update_backups/`, and leaves `workspace/` and virtual environments untouched. There is no patch for the first release, `v0.1.0`; later tagged releases can include patches to upgrade from the preceding version. Older installations without a `VERSION` file should use the full ZIP update method.
+The updater checks the installed `VERSION` and backs up affected source files under `.update_backups/`. Installations without version information should use a full package. Check the actual release asset name before running the command.
+
+For v0.2.0, existing working dependencies do not need reinstalling solely for splitting or metadata extraction. Stop **all** previous server processes, restart the application, and hard-refresh the browser (`Ctrl+F5`). No build step is needed. Existing transcripts do not need to be regenerated to use the new features.
 
 ## Troubleshooting
 
-| Issue | What to try |
+| Problem | Suggested action |
 | --- | --- |
-| `No matching distribution found for onnxruntime` | Confirm you're running **64-bit Python 3.11**, not Python 3.15, inside the active environment. |
-| `FFmpeg is not installed or is not on PATH` | Install FFmpeg and FFprobe; restart your terminal and check `ffmpeg -version` and `ffprobe -version`. |
-| `No module named ...` | Activate the environment used for this app, then run `python -m pip install -r requirements.txt`. |
-| Uploaded video won't play | Convert it to a browser-friendly MP4 with `ffmpeg -i input.mkv -c:v libx264 -c:a aac output.mp4`. |
-| Speaker labels are wrong | Rename labels or correct individual lines; automatic speaker detection is not perfect. |
-| GPU fails to initialize | Switch to **CPU**, or check compatible CUDA/cuDNN dependencies for your system. |
-| No Unix timestamp in export | Provide the actual recording start time including a timezone, then select the Unix option. |
-| The interface looks outdated | Restart the Python app and refresh the browser with `Ctrl+F5`. |
+| ONNX Runtime has no compatible wheel | Check that the app's environment is 64-bit Python 3.11. Run `diagnose_windows.bat`. |
+| Missing FFmpeg / FFprobe | Install the tools, reopen your terminal, and verify both version commands. |
+| Python import error | Install `requirements.txt` using the interpreter that launches the app. |
+| Video cannot play in browser | Try a compatible H.264/AAC MP4 (`ffmpeg -i input.mkv -c:v libx264 -c:a aac output.mp4`). |
+| GPU setup error | Try CPU or verify CUDA/cuDNN compatibility. |
+| Incorrect speaker labels | Correct the labels manually; automatic diarization is imperfect. |
+| Split time seems wrong | Listen near the suggested time; adjust manually using the playback position. |
+| Split option or new metadata panel is missing | Close all older servers, launch from the updated project folder, and refresh. The current V5-based frontend displays `V5 · JS loaded`. |
+| No embedded recording date | Use a verified external time or video-relative export. |
+| Unix export fails | Supply a valid recording origin with timezone or Unix milliseconds and select the Unix checkbox. |
 
-On Windows, you can also run `diagnose_windows.bat`. When reporting problems, share the error message **without uploading private recordings or transcripts**.
+On Windows, the installer and diagnostic script help identify the Python version and dependency problems. If setup fails, verify the environment and retry the installer before changing your other Python installations. Share diagnostic errors, not private media or transcript content, in public issue reports.
 
-## Privacy and limitations
+## Architecture, privacy and limitations
 
-Video processing and local project storage happen on the computer running the Flask app. Uploaded videos, transcripts, and speaker edits are saved in **`workspace/`**, which is excluded from Git. The default models may download weights initially. This is a **single-user local application**, not a hosted service or a secure multi-user web deployment. Do not expose its development server directly to the public internet.
+The Flask backend extracts audio through FFmpeg. Faster-whisper produces speech and word times; diarize produces estimated speaker intervals. The application associates words with the overlapping speaker intervals, creates editable dialogue rows, and stores local project JSON. FFprobe reads duration and embedded recording metadata. The browser interface uses HTML, CSS, and JavaScript to manage review and export.
 
-Diarization estimates which voice spoke when, not a person's legal identity. Overlapping voices, noise, music, and poor audio quality can reduce accuracy. The app cannot guarantee perfect timing or captions. Review exported subtitles before publishing them.
+```text
+Video → FFmpeg → Speech recognition + diarization
+                       ↓
+                Word/speaker alignment
+                       ↓
+             Synchronized review editor
+                       ↓
+            Data exports / subtitles / MP4
+Video → FFprobe → Optional recording origin
+```
+
+Processing occurs on the local host. The `workspace/` directory contains private media and project data and is excluded from Git. Initial model downloads require internet access. The app is intended for single-user local operation, not public deployment; do not expose the Flask server to the internet.
+
+Diarization does not verify identities and cannot reliably resolve overlapping speakers. Noise and poor audio can reduce recognition quality. Word boundaries are model estimates, not verified acoustic measurements. Metadata does not prove the true capture time. Millisecond formatting is not a guarantee of millisecond accuracy. Use independently verified synchronization references for research requiring precise absolute timing.
 
 ## Development and releases
 
-The project is built with **Python, Flask, faster-whisper, diarize, JavaScript, and FFmpeg**.
-
 ```text
 video-speaker-studio/
-├── app.py                  Local backend and video processing
-├── transcript_utils.py     Transcript editing, timestamps, and exports
-├── static/                 Browser interface
-├── tests/                  Automated tests
-├── scripts/                Release and patch tools
-├── docs/                   GitHub Pages project page
-├── .github/workflows/      CI and release automation
+├── app.py
+├── transcript_utils.py
+├── static/
+├── tests/
+├── scripts/
+├── docs/
+├── .github/
 ├── requirements.txt
 ├── VERSION
 └── README.md
 ```
 
-To run tests without downloading speech models:
+Run the model-free tests:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-To publish your own copy on GitHub, first customize the attribution and repository links:
+The v0.2.0 development package passed 43 tests with one Flask integration test skipped in the packaging environment. Metadata extraction was tested using a generated MP4, and browser interactions were tested with simulated backend responses. Full live inference and audio synchronization have not been comprehensively benchmarked across hardware or recording devices.
 
-```bash
-python scripts/configure_publication.py --username YOUR_GITHUB_USERNAME --author "YOUR NAME"
-git init
-git branch -M main
-git add .
-git status --short
-git commit -m "Initial release v0.1.0"
-```
+For release maintenance, update `VERSION` and `CHANGELOG.md`, commit the changes, and push a matching version tag. The repository includes GitHub Actions for release packaging and patch generation. The `docs/` directory provides a static project showcase; GitHub Pages does not host the local transcription engine. For a fork, customize attribution and repository URLs using the publication tools as appropriate.
 
-After checking that **no videos, local transcripts, `workspace/`, or `.venv/` were staged**, create an empty GitHub repository and push it. For example, using [GitHub CLI](https://cli.github.com/):
-
-```bash
-gh auth login
-gh repo create video-speaker-studio --public --source=. --remote=origin --push
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-Tagged releases run GitHub Actions and can generate full and incremental patch ZIPs. Future releases follow the usual pattern: update `VERSION` and `CHANGELOG.md`, commit, then push the next `vX.Y.Z` tag. See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), and [SECURITY.md](SECURITY.md).
-
-For a public project page, enable **GitHub Pages → Deploy from main /docs** after publishing the repository. The `docs/` folder contains a general-purpose project showcase that can be linked from any portfolio or website. GitHub Pages displays information and download links; the transcription application itself runs locally.
+See [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) for release history, contributions, and security reports.
 
 ## License
 
-The project code is provided under the [MIT License](LICENSE). Dependencies and model weights have their own licenses or terms: [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [diarize](https://github.com/FoxNoseTech/diarize), [Flask](https://flask.palletsprojects.com/), and [FFmpeg](https://ffmpeg.org/). Model weights and FFmpeg executables are not bundled with releases. Update the copyright holder in `LICENSE` before publishing.
+Project code is licensed under the [MIT License](LICENSE). External libraries and model weights retain their own terms: [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [diarize](https://github.com/FoxNoseTech/diarize), [Flask](https://flask.palletsprojects.com/), and [FFmpeg](https://ffmpeg.org/). Model weights and FFmpeg executables are not included in source releases.

@@ -31,3 +31,28 @@ label.merge-checkbox{display:inline-flex;flex-direction:row;align-items:center;g
 .transcript-row .row-meta{flex-wrap:wrap;justify-content:flex-start}
 .transcript-row .row-meta .speaker-select{margin-left:auto}
 @media(max-width:700px){.merge-toolbar{align-items:flex-start;flex-direction:column}.merge-actions{width:100%}}
+
+
+/* V4: one compact contextual word menu, no repeated controls. */
+.frontend-version{font-size:11px;color:#b7d6ff;white-space:nowrap}
+.word-split-popup{position:fixed;z-index:10000;width:max-content;max-width:min(320px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:10px 31px 10px 10px;border:1px solid #668bc4;background:#192a43;box-shadow:0 8px 28px #0009;border-radius:9px}
+.word-split-popup .primary{max-width:100%;overflow-wrap:anywhere;text-align:left}
+.word-split-close{position:absolute;right:5px;top:5px;border:0;background:transparent;color:#c4d0e3;font-size:20px;line-height:24px;width:24px}
+.word-split-hint{font-size:11px;color:#c4d0e3;margin-top:6px;overflow-wrap:anywhere}
+.word-split-popup details{font-size:11px;color:#c4d0e3;margin-top:6px}
+.word-split-popup summary{cursor:pointer;color:#a8c5ff}
+.word-split-popup details label{margin-top:8px}
+.word-split-popup input{width:100%}
+.word-split-popup input[aria-invalid="true"]{border-color:#a75b65}
+.split-error{color:#ffd1d1;background:#3a1c25;border:1px solid #9e4855;border-radius:6px;padding:8px;font-size:12px;margin-top:8px}
+
+/* V5: optional embedded recording metadata */
+.metadata-panel{margin-top:18px;border:1px solid #334969;background:#0f1d33;border-radius:10px;padding:12px 14px}
+.metadata-panel summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink)}
+.metadata-panel summary .muted{font-weight:400;font-size:11px}
+.metadata-content{padding-top:12px;display:flex;flex-direction:column;gap:9px}
+.metadata-content .help{margin:0;overflow-wrap:anywhere}
+.metadata-content select{width:100%;min-width:0}
+.metadata-raw{font-size:11px;color:#edc57a;overflow-wrap:anywhere}
+.metadata-raw:empty{display:none}
+.metadata-panel+.origin-panel{margin-top:10px}

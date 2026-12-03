@@ -4,12 +4,12 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Video Speaker Studio</title>
-  <link rel="stylesheet" href="/static/styles.css"/>
+  <link rel="stylesheet" href="/static/styles.css?v=metadata5"/>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brandmark">◈</span><div><strong>Video Speaker Studio</strong><small>Local multi-speaker transcription & subtitle editor</small></div></div>
-    <div class="top-actions"><span id="saveStatus" class="save-status"></span><span id="appVersion" class="save-status" aria-label="App version"></span><span class="local-label">● LOCAL</span></div>
+    <div class="top-actions"><span id="frontendVersion" class="frontend-version">V5 · HTML loaded</span><span id="saveStatus" class="save-status"></span><span class="local-label">● LOCAL</span></div>
   </header>
   <main class="shell">
     <section class="intro" id="intro">
@@ -81,7 +81,7 @@
             <div class="merge-actions"><button type="button" id="clearMerge" class="ghost small" disabled>Clear selection</button><button type="button" id="mergeBtn" class="primary small" disabled>Merge selected lines</button></div>
           </div>
           <div id="transcriptRows" class="transcript-rows"><div class="empty">Upload a video and run transcription to see timestamped text.</div></div>
-          <div class="transcript-bottom"><span class="muted">Edit any line or speaker ID; changes are saved locally.</span><button id="saveBtn" class="ghost small">Save edits</button></div>
+          <div class="transcript-bottom"><span class="muted">Click a word to split before it. Edit text as usual.</span><button id="saveBtn" class="ghost small">Save edits</button></div>
         </div>
       </div>
       <section class="pane export-pane">
@@ -105,9 +105,19 @@
             <div class="range-actions"><button type="button" id="copyTranscribeRange" class="ghost small">Use transcription range</button><button type="button" id="setExportStart" class="ghost small">Start at playhead</button><button type="button" id="setExportEnd" class="ghost small">End at playhead</button></div>
           </div>
         </div>
+        <details id="metadataPanel" class="metadata-panel">
+          <summary>Video metadata <span class="muted">· recording timestamp candidates</span></summary>
+          <div class="metadata-content">
+            <p class="muted small-text">Embedded dates may describe recording, encoding or container creation. Verify the source before using a date as the actual recording start. Download time is not used.</p>
+            <div id="metadataStatus" class="help" role="status">Open to inspect the video metadata.</div>
+            <label id="metadataChoiceLabel" class="hidden">Detected timestamp and source<select id="metadataChoice"></select></label>
+            <div id="metadataRaw" class="metadata-raw"></div>
+            <div class="range-actions"><button type="button" id="useMetadata" class="primary small" disabled>Use video metadata</button></div>
+          </div>
+        </details>
         <div class="origin-panel">
-          <div><strong>Optional recording start time</strong><p class="muted small-text">Required only for Unix timestamps. This must represent the actual recording start, not the file modification time. Include a timezone.</p></div>
-          <div class="origin-controls"><label>ISO 8601 with timezone<input id="originIso" placeholder="2026-11-18T17:00:00-05:00" spellcheck="false" /></label><span class="or">or</span><label>Unix start (milliseconds)<input id="originUnix" placeholder="e.g. 1795039200000" inputmode="numeric" /></label></div>
+          <div><strong>Optional recording start time</strong><p class="muted small-text">Required only for Unix timestamps. Use video metadata above or edit either field; the other updates automatically. Verify the actual recording start and timezone.</p></div>
+          <div class="origin-controls"><label>ISO 8601 with timezone<input id="originIso" placeholder="2026-11-18T17:00:00-05:00" spellcheck="false" /></label><span class="or">↔</span><label>Unix start (milliseconds)<input id="originUnix" placeholder="e.g. 1795039200000" inputmode="numeric" /></label></div>
         </div>
         <div class="download-row"><button id="exportBtn" class="primary">↓ Download transcript</button><span id="formatHint" class="muted small-text">Captions use video-relative time, even when Unix is selected above.</span></div>
         <hr class="separator" />
@@ -117,6 +127,16 @@
     </section>
     <footer>Files and inference stay on the computer running this Python app. A model download may be required the first time you run it. Video timestamps refer to the original file even when processing only a time range. Unix timestamps require a user-supplied recording start time.</footer>
   </main>
-  <script src="/static/app.js"></script>
+  <section id="splitPanel" class="word-split-popup hidden" aria-label="Split at selected word">
+    <button type="button" id="cancelSplit" class="word-split-close" aria-label="Close split menu">×</button>
+    <button type="button" id="confirmSplit" class="primary small" disabled>✂ Split before word</button>
+    <p id="splitHint" class="word-split-hint" aria-live="polite"></p>
+    <details id="splitAdjust"><summary>Adjust timing / listen</summary>
+      <label>Original video time<input id="splitTime" placeholder="HH:MM:SS.mmm" spellcheck="false" /></label>
+      <div class="range-actions"><button type="button" id="previewSplit" class="ghost small">Listen near split</button><button type="button" id="playheadSplit" class="ghost small">Use playhead</button></div>
+    </details>
+    <p id="splitError" class="split-error hidden" role="alert"></p>
+  </section>
+  <script src="/static/app.js?v=metadata5"></script>
 </body>
 </html>

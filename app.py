@@ -18,11 +18,11 @@ from uuid import uuid4
 from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 from werkzeug.utils import secure_filename
 
-from transcript_utils import (export_transcript, make_segments, parse_video_origin,
-                              normalize_media_range, add_time_offset, format_clock, merge_segment_rows)
+from transcript_utils import (extract_recording_metadata, export_transcript, make_segments, parse_video_origin,
+                              normalize_media_range, add_time_offset, format_clock, merge_segment_rows,
+                              suggest_split_time, split_segment_row)
 
 ROOT = Path(__file__).resolve().parent
-VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 WORKSPACE = ROOT / "workspace"
 WORKSPACE.mkdir(parents=True, exist_ok=True)
 ALLOWED = {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi"}
@@ -251,11 +251,6 @@ def index():
     return send_from_directory(ROOT / "static", "index.html")
 
 
-@app.get("/api/version")
-def app_version():
-    return jsonify(version=VERSION)
-
-
 @app.post("/api/upload")
 def upload():
     video = request.files.get("video")
@@ -274,6 +269,7 @@ def upload():
     metadata = {"project_id": pid, "original_filename": original_name,
                 "video_file": filename, "created_at": datetime.now(timezone.utc).isoformat(),
                 "duration_seconds": ffprobe_duration(path), "video_start_utc": "",
+                "recording_metadata": extract_recording_metadata(path),
                 "speakers": {}, "turns": [], "segments": [], "words": [],
                 "transcription_range": {"start": 0, "end": None}}
     write_project(pid, metadata)
@@ -287,6 +283,22 @@ def get_project(pid):
         return jsonify(read_project(pid))
     except (ValueError, FileNotFoundError):
         return jsonify(error="Project not found"), 404
+
+
+@app.get("/api/project/<pid>/recording-metadata")
+def recording_metadata(pid):
+    """Also supports projects created before metadata extraction was added."""
+    try:
+        data = read_project(pid)
+        media_file = project_dir(pid) / data["video_file"]
+        if not media_file.is_file():
+            return jsonify(error="Original video not found."), 404
+        cached = data.get("recording_metadata")
+        if isinstance(cached, dict) and not cached.get("error"):
+            return jsonify(cached)
+        return jsonify(extract_recording_metadata(media_file))
+    except (ValueError, FileNotFoundError):
+        return jsonify(error="Project not found."), 404
 
 
 @app.post("/api/project/<pid>/save")
@@ -342,6 +354,36 @@ def merge_segments(pid):
     data["segments"] = updated
     write_project(pid, data)
     return jsonify(ok=True, segments=updated, merged=merged)
+
+
+@app.post("/api/project/<pid>/split-segment")
+def split_segment(pid):
+    """Preview an audio-aligned split or persist the user's confirmed boundary."""
+    try:
+        data = read_project(pid)
+    except (ValueError, FileNotFoundError):
+        return jsonify(error="Project not found"), 404
+    with STATUS_LOCK:
+        if STATUS.get(pid, {}).get("state") == "processing":
+            return jsonify(error="Cannot split while transcription or video rendering is running."), 409
+    content = request.get_json(silent=True) or {}
+    rows = data.get("segments", [])
+    index = content.get("index")
+    if type(index) is not int or not 0 <= index < len(rows) or rows[index].get("id") != content.get("segment_id"):
+        return jsonify(error="Dialogue changed. Reload the transcript and try again."), 409
+    row = rows[index]
+    text, cursor = content.get("text"), content.get("cursor")
+    try:
+        if content.get("preview") is True:
+            return jsonify(suggest_split_time(row, data.get("words", []), text, cursor))
+        if row.get("text") != text:
+            return jsonify(error="Dialogue text changed. Save edits and reopen the split control."), 409
+        updated, parts = split_segment_row(rows, index, cursor, content.get("split_time"))
+    except (ValueError, TypeError, OverflowError) as exc:
+        return jsonify(error=str(exc)), 400
+    data["segments"] = updated
+    write_project(pid, data)
+    return jsonify(ok=True, segments=updated, parts=parts)
 
 
 @app.get("/api/project/<pid>/video")
@@ -447,5 +489,5 @@ def too_large(_):
 
 
 if __name__ == "__main__":
-    print(f"\nVideo Speaker Studio v{VERSION} — open http://127.0.0.1:5050\n")
+    print("\nVideo Speaker Studio — open http://127.0.0.1:5050\n")
     app.run(host="127.0.0.1", port=5050, threaded=True, debug=False)

@@ -11,7 +11,7 @@ class TranscriptUtilsTest(unittest.TestCase):
         return {
             'original_filename':'meeting.mp4',
             'video_start_utc': '2026-11-18T17:00:00-05:00',
-            'speakers': {'SPEAKER_00': 'Speaker 1', 'SPEAKER_01': 'Speaker 2'},
+            'speakers': {'SPEAKER_00': 'Researcher', 'SPEAKER_01': 'Participant'},
             'segments':[{'id':1,'speaker_id':'SPEAKER_00','start':0,'end':2.15,'text':'Hello.'},
                         {'id':2,'speaker_id':'SPEAKER_01','start':2.3,'end':4.7,'text':'Hi there.'}],
             'words':[{'speaker_id':'SPEAKER_00','start':0,'end':.8,'text':' Hello.'}]
@@ -48,7 +48,7 @@ class TranscriptUtilsTest(unittest.TestCase):
         data=self.sample_project()
         text,mime,name=export_transcript(data,'csv','both')
         self.assertTrue(text.startswith('unix_start_ms,unix_end_ms,start_seconds'))
-        self.assertIn('Speaker 1',text)
+        self.assertIn('Researcher',text)
         self.assertIn('00:00:02.150',text)
         self.assertEqual(name,'transcript_segments.csv')
 
@@ -57,7 +57,7 @@ class TranscriptUtilsTest(unittest.TestCase):
         data['video_start_utc']=''
         text,_,_=export_transcript(data,'srt','unix')
         self.assertIn('00:00:00,000 --> 00:00:02,150',text)
-        self.assertIn('Speaker 1: Hello.',text)
+        self.assertIn('Researcher: Hello.',text)
 
     def test_unix_requires_start(self):
         data=self.sample_project()

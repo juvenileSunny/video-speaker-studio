@@ -8,7 +8,11 @@ import io
 import json
 import math
 import re
-from datetime import datetime, timezone
+import shutil
+import subprocess
+import unicodedata
+from difflib import SequenceMatcher
+from datetime import datetime, timezone, timedelta
 
 
 def format_clock(seconds: float, srt: bool = False) -> str:
@@ -34,6 +38,53 @@ def parse_video_origin(iso_timestamp: str | None) -> int | None:
 
 
 
+
+
+def recording_metadata_candidates(probe: dict) -> list[dict]:
+    """Extract embedded date tags; never infer a timezone or use filesystem dates."""
+    tags_by_source = [("Container", (probe.get("format") or {}).get("tags") or {})]
+    for stream in probe.get("streams") or []:
+        tags_by_source.append((f"{stream.get('codec_type', 'media').title()} stream {stream.get('index', '?')}", stream.get("tags") or {}))
+    priorities = {"datetimeoriginal": 0, "date_time_original": 0,
+                  "com.apple.quicktime.creationdate": 1, "creationdate": 1,
+                  "recording_time": 1, "recording_date": 1, "date_recorded": 1,
+                  "creation_time": 2, "mediacreatedate": 3, "trackcreatedate": 3,
+                  "date": 4, "encoded_date": 5, "encoding_time": 5}
+    candidates = []
+    for source, tags in tags_by_source:
+        for key, value in tags.items():
+            priority = priorities.get(key.lower())
+            if priority is None or not isinstance(value, str) or not value.strip():
+                continue
+            raw = value.strip()
+            # Require an actual clock time, not merely a date or year.
+            iso = None
+            milliseconds = None
+            if re.search(r"[T ]\d{2}:\d{2}", raw):
+                try:
+                    dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                    if dt.utcoffset() is not None and dt.year > 1:
+                        milliseconds = parse_video_origin(raw)
+                        iso = (datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(milliseconds=milliseconds)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+                except (ValueError, OverflowError, OSError):
+                    iso = milliseconds = None
+            candidates.append({"source": f"{source} · {key}", "raw": raw,
+                               "iso": iso, "unix_ms": milliseconds, "priority": priority})
+    return sorted(candidates, key=lambda c: (c["priority"], c["iso"] is None))
+
+
+def extract_recording_metadata(media_file) -> dict:
+    """Read original embedded tags with FFprobe. Failure never blocks upload."""
+    probe = shutil.which("ffprobe")
+    if not probe:
+        return {"candidates": [], "error": "FFprobe is not available on PATH."}
+    try:
+        result = subprocess.run([probe, "-v", "error", "-show_format", "-show_streams",
+                                 "-of", "json", str(media_file)], capture_output=True,
+                                text=True, encoding="utf-8", errors="replace", check=True, timeout=30)
+        return {"candidates": recording_metadata_candidates(json.loads(result.stdout))}
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {"candidates": [], "error": "Could not read embedded video metadata."}
 
 def parse_media_time(value, label="Time") -> float | None:
     """Parse seconds, MM:SS[.mmm], or HH:MM:SS[.mmm] without timezone."""
@@ -214,9 +265,106 @@ def merge_segment_rows(segments: list[dict], selected_indices: list[int]) -> tup
     for row in lines:
         provenance.extend(row.get("source_ids") or [row.get("id")])
     merged = {**lines[0], "start": round(start, 3), "end": round(end, 3),
-              "text": joined, "source_ids": provenance}
+              "text": joined, "source_ids": list(dict.fromkeys(provenance))}
     updated = segments[:indices[0]] + [merged] + segments[indices[-1]+1:]
     return updated, merged
+
+
+
+def _split_parts(text: str, cursor: int) -> tuple[str, str]:
+    """Cursor is a Unicode code-point offset, not a JavaScript UTF-16 offset."""
+    if not isinstance(text, str) or len(text) > 20000:
+        raise ValueError("Invalid transcript text.")
+    if type(cursor) is not int or not 0 < cursor < len(text):
+        raise ValueError("Place the text cursor inside the dialogue.")
+    left, right = text[:cursor].strip(), text[cursor:].strip()
+    if not left or not right:
+        raise ValueError("Both new dialogue lines must contain text.")
+    return left, right
+
+
+def _alignment_tokens(text):
+    # Ignore punctuation/case corrections, without treating new words as timed.
+    return [key for token in text.split()
+            if (key := "".join(c for c in unicodedata.normalize("NFC", token.casefold()) if unicodedata.category(c)[0] in "LMN"))]
+
+
+def _segment_bounds(segment):
+    start, end = float(segment["start"]), float(segment["end"])
+    if not (math.isfinite(start) and math.isfinite(end) and end > start):
+        raise ValueError("Dialogue has invalid timestamps.")
+    return start, end
+
+
+def suggest_split_time(segment: dict, words: list[dict], text: str, cursor: int) -> dict:
+    """Use original word onsets; never estimate time from text length.
+
+    Exact token alignment is preferred. After edits, accept only a unique
+    adjacent pair of matching tokens supported by sequence alignment.
+    Otherwise require a manually verified video time.
+    """
+    left, right = _split_parts(text, cursor)
+    start, end = _segment_bounds(segment)
+    before, after = _alignment_tokens(left), _alignment_tokens(right)
+    current = before + after
+    source, records = [], []
+    for w in sorted(words, key=lambda w: (float(w["start"]), float(w["end"]))):
+        ws, we = float(w["start"]), float(w["end"])
+        # Include words whose midpoint lies within this dialogue's timeline.
+        if not start <= (ws + we) / 2 < end:
+            continue
+        for token in _alignment_tokens(str(w.get("text", ""))):
+            source.append(token)
+            records.append(w)
+    result = {"left": left, "right": right, "split_time": None,
+              "method": "manual", "message": "No reliable word boundary found. Listen to the original audio and set the split time using the video playhead."}
+    if not (text[cursor-1].isspace() or text[cursor].isspace()):
+        return result  # An intra-word or unspaced-script split needs manual timing.
+    if not before or not after or len(source) < 2:
+        return result
+    k = len(before)
+    j = None
+    method = "word_timestamp"
+    if current == source:
+        j = k
+    else:
+        pair = current[k-1:k+1]
+        hits = [i for i in range(1, len(source)) if source[i-1:i+1] == pair]
+        current_hits = [i for i in range(1, len(current)) if current[i-1:i+1] == pair]
+        mapping = {}
+        for block in SequenceMatcher(None, current, source, autojunk=False).get_matching_blocks():
+            mapping.update((block.a+i, block.b+i) for i in range(block.size))
+        if len(hits) == len(current_hits) == 1 and mapping.get(k-1) == hits[0]-1 and mapping.get(k) == hits[0]:
+            j = hits[0]
+            method = "edited_word_alignment"
+    if j is None or records[j-1] is records[j]:
+        return result  # No separate timed word on either side.
+    boundary = round(float(records[j]["start"]), 3)
+    if not start < boundary < end:
+        return result
+    result.update(split_time=boundary, method=method,
+                  message=("Suggested from the original word onset. Listen and adjust if needed." if method == "word_timestamp"
+                           else "Suggested from matching original words in edited text. Verify against the audio."))
+    return result
+
+
+def split_segment_row(segments: list[dict], index: int, cursor: int, split_time) -> tuple[list[dict], list[dict]]:
+    """Split a dialogue at a confirmed original-media timestamp; preserve outer bounds."""
+    if type(index) is not int or not 0 <= index < len(segments):
+        raise ValueError("Dialogue no longer exists. Reload the transcript.")
+    row = segments[index]
+    left, right = _split_parts(row["text"], cursor)
+    start, end = _segment_bounds(row)
+    boundary = parse_media_time(split_time, "Split time")
+    if boundary is None or not start < boundary < end:
+        raise ValueError("Split time must be strictly inside the original dialogue.")
+    # IDs are stable and unique even if earlier rows were merged or split.
+    used_ids = [i for r in segments for i in [r.get("id"), *(r.get("source_ids") or [])] if type(i) is int]
+    new_id = max(used_ids, default=0) + 1
+    provenance = list(row.get("source_ids") or [row["id"]])
+    first = {**row, "end": boundary, "text": left, "source_ids": provenance.copy()}
+    second = {**row, "id": new_id, "start": boundary, "text": right, "source_ids": provenance.copy()}
+    return segments[:index] + [first, second] + segments[index+1:], [first, second]
 
 
 def speaker_name(record: dict, names: dict) -> str:
