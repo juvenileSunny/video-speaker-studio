@@ -17,6 +17,15 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 .trial-model-table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px}.trial-model-table th,.trial-model-table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--edge)}code{overflow-wrap:anywhere;color:var(--accent)}.share-panel{margin-top:35px;padding-top:20px;border-top:1px solid var(--edge)}#share-options{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0}#share-options label{display:flex;align-items:center;gap:8px}.copy-row{display:flex;gap:10px;margin:8px 0 12px}.copy-row button{flex-shrink:0}.skip{position:absolute;left:16px;top:-100px;padding:12px;background:var(--surface);z-index:5}.skip:focus{top:10px}
 @media(max-width:650px){.trial-test-list,.trial-advisor{grid-template-columns:1fr}.copy-row{flex-direction:column}footer{flex-wrap:wrap}.navlinks{font-size:13px}.trial-section{padding:42px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Public illustrated guide links */
+.navlinks .nav-help{color:var(--accent);font-weight:750}
+.guide-downloads{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:13px;color:var(--muted)}
+.guide-downloads a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.guide-callout{margin:22px 0;padding:20px;border:1px solid var(--edge);border-radius:12px;background:var(--surface2)}
+.guide-callout strong{font-size:17px}
+.guide-callout p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.guide-callout .buttons{margin-top:14px}
+.guide-callout .btn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -31,6 +40,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <a href="#install">Setup</a>
 <a href="#feature-tests">Try it</a>
 <a href="#models">Hardware</a>
+<a class="nav-help" href="user-guide.html" aria-label="Open the illustrated user guide">? Help</a>
 <a href="https://juvenilesunny.github.io/#projects">Portfolio</a>
 </nav>
 </header>
@@ -48,6 +58,12 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <div class="buttons">
 <a class="btn" id="downloadLink" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Get the app ↗</a>
 <a class="btn ghost" id="codeLink" href="https://github.com/juvenileSunny/video-speaker-studio">View source code ↗</a>
+<a class="btn ghost" href="user-guide.html">? User guide</a>
+</div>
+<div class="guide-downloads" aria-label="Download the illustrated user guide">
+  <span>Download the illustrated guide:</span>
+  <a href="user-guide.pdf" download>PDF</a>
+  <a href="user-guide.docx" download>Word (.docx)</a>
 </div>
 <div class="micro">Free &amp; open source · Python 3.11 · Windows setup scripts · No paid API required</div>
 </div>
@@ -233,7 +249,18 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <p>Open <code>http://127.0.0.1:5050</code> <strong>on the same computer running the app</strong>. Upload a 30–90 second video with two distinct voices, if available. Initial model downloads require an internet connection.</p>
 </div>
       </div>
-      <p class="trial-note">For a first run, select <strong>Small</strong>, <strong>Auto GPU/CPU</strong>, and <strong>Detect multiple speakers</strong>. On Windows, use Chrome or Edge to view the synchronized player and transcript.</p>
+      <div class="guide-callout">
+  <div>
+    <strong>Need help getting started?</strong>
+    <p>Follow the illustrated guide with numbered screenshots for uploading, editing, splitting, merging, recording timestamps and exports.</p>
+  </div>
+  <div class="buttons">
+    <a class="btn" href="user-guide.html">? Open user guide</a>
+    <a class="btn ghost" href="user-guide.pdf" download>Download PDF</a>
+    <a class="btn ghost" href="user-guide.docx" download>Download Word</a>
+  </div>
+</div>
+<p class="trial-note">For a first run, select <strong>Small</strong>, <strong>Auto GPU/CPU</strong>, and <strong>Detect multiple speakers</strong>. On Windows, use Chrome or Edge to view the synchronized player and transcript.</p>
     </section>
 <section class="trial-section" id="feature-tests" aria-labelledby="test-title">
       <div class="trial-heading">
@@ -392,7 +419,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <span>
 <a id="footerRepo" href="https://github.com/juvenileSunny/video-speaker-studio">Source &amp; issues</a> · <a id="footerRelease" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Releases</a>
 </span>
-<a href="https://juvenilesunny.github.io/#projects">Back to portfolio</a>
+<span><a href="user-guide.html">User guide</a> · <a href="https://juvenilesunny.github.io/#projects">Back to portfolio</a></span>
 </footer>
 </div>
 <script>
