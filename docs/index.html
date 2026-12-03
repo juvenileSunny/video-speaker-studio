@@ -44,6 +44,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <em>Follow every voice.</em>
 </h1>
 <p class="lead">A local workspace for reviewing recorded conversations. Generate a transcript, check it against the video, correct words and speaker labels, and export reviewed data for communication research.</p>
+        <p class="micro"><strong>New in v0.2.0:</strong> word-click splitting and metadata-assisted recording timestamps.</p>
 <div class="buttons">
 <a class="btn" id="downloadLink" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Get the app ↗</a>
 <a class="btn ghost" id="codeLink" href="https://github.com/juvenileSunny/video-speaker-studio">View source code ↗</a>
@@ -126,7 +127,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
     <p>
       I wanted to bring that review process into one workspace:
       watch the video alongside its transcript, edit the text,
-      correct speaker labels, and merge related dialogue.
+      correct speaker labels, and split or merge dialogue while preserving the video timeline.
       Researchers can then export the reviewed material in the
       format and time range needed for their analysis.
     </p>
@@ -160,6 +161,11 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <b>Merge short dialogue</b>
 <p>Combine consecutive lines from the same person into a complete, editable phrase.</p>
 </article>
+      <article class="feature">
+        <div class="symbol">✂</div>
+        <b>Split dialogue at a word</b>
+        <p>Click a word to split a dialogue at its original speech timestamp. Preview the audio or use the video playhead to adjust the boundary.</p>
+      </article>
 <article class="feature">
 <div class="symbol">◷</div>
 <b>Precise ranges</b>
@@ -170,6 +176,11 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <b>Two clocks, your choice</b>
 <p>Export relative video offsets, absolute Unix milliseconds, or both. Unix time requires your recording start.</p>
 </article>
+      <article class="feature">
+        <div class="symbol">◷</div>
+        <b>Metadata-assisted synchronization</b>
+        <p>Review embedded recording-time candidates, populate editable ISO 8601 and Unix millisecond fields, and verify the recording start before exporting. Embedded creation time is not always capture time.</p>
+      </article>
 <article class="feature">
 <div class="symbol">↓</div>
 <b>Flexible exports</b>
@@ -194,12 +205,12 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <li>
 <small>03</small>
 <b>Review &amp; name</b>
-<p>Watch, fix mistakes, assign names, and merge lines.</p>
+<p>Watch, correct speaker labels, and split or merge dialogue.</p>
 </li>
 <li>
 <small>04</small>
 <b>Export clean data</b>
-<p>Choose format, range, timestamps, and captions.</p>
+<p>Verify recording metadata when needed, then choose format, range, timestamps, and captions.</p>
 </li>
 </ol>
 </section>
@@ -285,6 +296,14 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 </div>
 <p>Export <code>.srt</code> and <code>.vtt</code>, then try an MP4 with selectable or burned-in subtitles. Check whether captions follow video playback. Subtitles always use video-relative time, not Unix milliseconds.</p>
 </article>
+      <article class="trial-test" data-feature="split">
+        <div class="trial-test-top"><label><input type="checkbox" class="trial-done"> <strong>Split dialogue at a word</strong></label><span>07</span></div>
+        <p>Click a word within a transcript line and choose the split option. Check both new lines against the original audio. Use the video playhead to correct the boundary if needed.</p>
+      </article>
+      <article class="trial-test" data-feature="metadata">
+        <div class="trial-test-top"><label><input type="checkbox" class="trial-done"> <strong>Use embedded video metadata</strong></label><span>08</span></div>
+        <p>Expand the Video metadata panel above the recording start fields. Select a timestamp candidate, inspect its source, and click Use video metadata. Check both editable timestamp fields and verify the actual recording start. If no reliable time is available, use video-relative time.</p>
+      </article>
       </div>
       <p id="testProgress" class="trial-muted" aria-live="polite">Complete the checklist as you test the app.</p>
       <button type="button" id="showAllTests" class="trial-text-button" hidden>Show all available tests</button>
@@ -369,7 +388,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
     </section>
 </main>
 <footer>
-<span>Video Speaker Studio · Open-source project · MIT License · v0.1.0</span>
+<span>Video Speaker Studio · Open-source project · MIT License · v0.2.0</span>
 <span>
 <a id="footerRepo" href="https://github.com/juvenileSunny/video-speaker-studio">Source &amp; issues</a> · <a id="footerRelease" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Releases</a>
 </span>
