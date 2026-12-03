@@ -1,0 +1,7 @@
+Copy the static/ and docs/ folders into the Video Speaker Studio repository. The included static/index.html is based on V5; if you have newer changes, insert only the Help link into your existing top-actions div instead.
+
+On the public website, edit docs/index.html and insert this link near the existing download buttons:
+<a href="user-guide.html">? User guide</a>
+<a href="user-guide.pdf" download>Download user guide (PDF)</a>
+
+The two copies of the guide make local help available offline and the public guide available via GitHub Pages. Keep them in sync when editing. Restart the app and refresh. Commit and push the new files. No new dependencies are required.
