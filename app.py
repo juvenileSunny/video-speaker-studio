@@ -23,6 +23,8 @@ from transcript_utils import (extract_recording_metadata, export_transcript, mak
                               suggest_split_time, split_segment_row)
 
 ROOT = Path(__file__).resolve().parent
+VERSION_FILE = ROOT / "VERSION"
+VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.is_file() else "unknown"
 WORKSPACE = ROOT / "workspace"
 WORKSPACE.mkdir(parents=True, exist_ok=True)
 ALLOWED = {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi"}

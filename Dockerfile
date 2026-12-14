@@ -16,7 +16,7 @@ RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.or
     && python -m pip install --no-cache-dir -c /tmp/constraints-cpu.txt -r requirements.txt \
     && python -m pip check \
     && python -c 'import torch, torchaudio, flask, faster_whisper, diarize, onnxruntime; assert torch.version.cuda is None'
-COPY app.py transcript_utils.py speaker_model_recovery.py ./
+COPY app.py transcript_utils.py speaker_model_recovery.py VERSION ./
 COPY static/ ./static/
 ENV VSS_DOCKER_MODEL_RECOVERY=1
 RUN groupadd --gid 10001 vss && useradd --uid 10001 --gid 10001 --no-create-home --home-dir /model-cache vss \

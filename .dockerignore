@@ -1,6 +1,7 @@
 # Deny by default: do not send workspaces, videos, secrets, .git or .venv.
 **
 !Dockerfile
+!VERSION
 !requirements.txt
 !app.py
 !speaker_model_recovery.py
