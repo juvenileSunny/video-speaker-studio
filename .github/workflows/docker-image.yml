@@ -23,7 +23,11 @@ jobs:
           docker run --rm vss-test ffprobe -version
       - name: Run existing application tests in the container
         run: |
-          docker run --rm --mount type=bind,src="$GITHUB_WORKSPACE/tests",dst=/app/tests,readonly vss-test python -m unittest discover -s /app/tests -v
+          docker run --rm \
+            --mount type=bind,src="$GITHUB_WORKSPACE/tests",dst=/app/tests,readonly \
+            --mount type=bind,src="$GITHUB_WORKSPACE/scripts",dst=/app/scripts,readonly \
+            -e PYTHONPATH=/app:/app/scripts \
+            vss-test python -m unittest discover -s /app/tests -v
       - name: HTTP and metadata smoke test
         run: |
           docker run -d --name vss-test-server --init -p 127.0.0.1:5051:5050 -v vss-ci-workspace:/app/workspace -v vss-ci-models:/model-cache vss-test
