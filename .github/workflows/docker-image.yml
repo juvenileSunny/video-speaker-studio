@@ -31,12 +31,12 @@ jobs:
       - name: HTTP and metadata smoke test
         run: |
           docker run -d --name vss-test-server --init -p 127.0.0.1:5051:5050 -v vss-ci-workspace:/app/workspace -v vss-ci-models:/model-cache vss-test
-          trap 'docker logs vss-test-server; docker rm -f vss-test-server; docker volume rm vss-ci-workspace vss-ci-models' EXIT
-          curl --fail --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:5051/ -o /tmp/vss.html
+          trap 'docker inspect --format="{{json .State}}" vss-test-server; docker logs vss-test-server; docker rm -f vss-test-server; docker volume rm vss-ci-workspace vss-ci-models' EXIT
+          curl --fail --show-error --retry 30 --retry-all-errors --retry-delay 2 --connect-timeout 3 --max-time 5 http://127.0.0.1:5051/ -o /tmp/vss.html
           grep -q 'Video Speaker Studio' /tmp/vss.html
           docker exec -i vss-test-server python - < docker/smoke_http.py
           docker restart vss-test-server
-          curl --fail --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:5051/ -o /tmp/vss.html
+          curl --fail --show-error --retry 30 --retry-all-errors --retry-delay 2 --connect-timeout 3 --max-time 5 http://127.0.0.1:5051/ -o /tmp/vss.html
           docker exec vss-test-server python -c "from pathlib import Path; assert any(Path('/app/workspace').glob('*/project.json'))"
       - name: Publish verified build to GitHub Container Registry
         if: ${{ inputs.publish }}
