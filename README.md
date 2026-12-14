@@ -8,7 +8,7 @@ Video Speaker Studio converts recorded conversations into searchable, editable t
 
 [Download](https://github.com/juvenileSunny/video-speaker-studio/releases/latest) · [Installation](#quick-start) · [User guide](#how-to-use-it) · [Timestamps](#export-formats-and-timestamps) · [Troubleshooting](#troubleshooting)
 
-> Current documentation: v0.2.0. This is an early-stage application. Automated tests cover editing, timestamp conversion, and exports; recognition quality and hardware compatibility vary.
+> Current documentation: v0.3.0. This is an early-stage application. Automated tests cover editing, timestamp conversion, and exports; recognition quality and hardware compatibility vary.
 
 ## Why this project exists
 
@@ -28,6 +28,19 @@ The same workflow is useful for interviews, meetings, podcasts, classroom record
 - Export reviewed phrases or original word alignment as structured data, subtitles, or subtitled video.
 
 ## Quick start
+
+<!-- vss-docker-install -->
+### Optional Docker CPU edition
+
+1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/) in Linux container mode.
+2. [Download the Docker launcher ZIP](https://juvenilesunny.github.io/video-speaker-studio/docker-launcher.zip) and extract all files into one folder.
+3. Double-click `run_docker_public.bat`. Open http://127.0.0.1:5051 and choose CPU.
+4. Stop with `stop_docker.bat`; update with `update_docker.bat`.
+
+No host Python or FFmpeg installation is required. The first launch pulls the published CPU image; the first transcription downloads AI models. This edition targets Linux/amd64, including Windows x86-64 with Docker Desktop. GPU and native ARM images are not provided. The original Windows setup remains available at port 5050. Docker has separate persistent workspace and model-cache volumes: do not remove them or use `docker compose down -v`.
+
+See [Docker documentation](DOCKER.md) and the [illustrated user guide](https://juvenilesunny.github.io/video-speaker-studio/user-guide.html).
+
 
 ### Requirements
 
@@ -49,7 +62,7 @@ ffmpeg -version
 ffprobe -version
 ```
 
-### Windows: easiest installation
+### Standard Windows installation
 
 1. Download the full source package from [GitHub Releases](https://github.com/juvenileSunny/video-speaker-studio/releases/latest) and extract it.
 2. Run `setup_windows.bat` to create the Python 3.11 environment and install the dependencies.
@@ -127,7 +140,7 @@ Caption times are relative to the original media, regardless of any recording st
 | SRT / VTT | Yes | No | No |
 | Subtitled MP4 | Yes | No | No |
 
-Video time is elapsed time from the beginning of the uploaded recording. Unix time represents an absolute date and time as milliseconds since the Unix epoch. For absolute exports, a trustworthy recording origin is required:
+Video time is elapsed time from the beginning of the uploaded recording. Both timestamp options are initially selected; uncheck Unix milliseconds if the recording start is unknown. Unix time represents an absolute date and time as milliseconds since the Unix epoch. For absolute exports, a trustworthy recording origin is required:
 
 ```text
 unix_timestamp_ms = recording_start_unix_ms + round(video_time_seconds * 1000)

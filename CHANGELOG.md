@@ -2,6 +2,22 @@
 
 This project uses [Semantic Versioning](https://semver.org/). Minor releases during initial 0.x development may change interfaces.
 
+## [0.3.0] — 2026-12-14
+
+### Added
+- Optional prebuilt CPU Docker image and launch/stop/update scripts, with persistent workspace and model cache.
+- Docker CI build, application tests, HTTP smoke test, and GHCR publishing workflow.
+- Docker-only recovery from interrupted or corrupted WeSpeaker model downloads, with bounded retries.
+
+### Changed
+- Video time and Unix milliseconds are initially selected for transcript exports. Unix time requires a verified recording start; uncheck it if unknown. Subtitles remain video-relative.
+- Restored application version metadata from `VERSION`.
+- Updated website, README and illustrated user guide for both installation methods.
+
+### Compatibility
+- Native Windows installation remains supported, with its existing scripts, dependencies and workspace.
+- Docker uses port 5051, independently of native port 5050. CPU/amd64 only; GPU and native ARM images are not validated.
+
 ## [0.2.0] — 2026-12-02 (planned release)
 
 ### Added

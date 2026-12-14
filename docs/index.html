@@ -54,9 +54,10 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <em>Follow every voice.</em>
 </h1>
 <p class="lead">A local workspace for reviewing recorded conversations. Generate a transcript, check it against the video, correct words and speaker labels, and export reviewed data for communication research.</p>
-        <p class="micro"><strong>New in v0.2.0:</strong> word-click splitting and metadata-assisted recording timestamps.</p>
+        <p class="micro"><strong>New in v0.3.0:</strong> optional Docker CPU installation, automatic speaker model recovery in Docker, and default Unix timestamp selection.</p>
 <div class="buttons">
-<a class="btn" id="downloadLink" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Get the app ↗</a>
+<a class="btn" id="downloadLink" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Standard Windows ↗</a>
+<a class="btn ghost" href="docker-launcher.zip" download>Download Docker launcher</a>
 <a class="btn ghost" id="codeLink" href="https://github.com/juvenileSunny/video-speaker-studio">View source code ↗</a>
 <a class="btn ghost" href="user-guide.html">? User guide</a>
 </div>
@@ -65,7 +66,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
   <a href="user-guide.pdf" download>PDF</a>
   <a href="user-guide.docx" download>Word (.docx)</a>
 </div>
-<div class="micro">Free &amp; open source · Python 3.11 · Windows setup scripts · No paid API required</div>
+<div class="micro">Free &amp; open source · Standard Windows or Docker CPU · No paid API required</div>
 </div>
 <div class="window" aria-label="Illustration of the video and transcript layout">
 <div class="window-top">
@@ -235,7 +236,12 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <span>01 / SETUP</span>
 <h2 id="install-title">Start with a short video</h2>
 </div>
-      <div class="trial-steps">
+      <div id="docker-install" class="trial-note">
+<strong>Option A — Docker CPU (no manual Python or FFmpeg)</strong>
+<p>Install and start <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> in Linux container mode. <a href="docker-launcher.zip" download>Download the launcher ZIP</a>, extract it, and double-click <code>run_docker_public.bat</code>. Open <code>http://127.0.0.1:5051</code>, select CPU, and upload a short clip. The first run downloads the image and AI models. Projects and models persist in separate Docker volumes. GPU and native ARM support are not included.</p>
+<strong>Option B — Standard Windows (original method)</strong>
+</div>
+<div class="trial-steps">
         <div>
 <b>1</b>
 <p>Install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">64-bit Python 3.11</a> and <a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener noreferrer">FFmpeg</a>; verify <code>ffmpeg -version</code> works in a new terminal.</p>
@@ -415,7 +421,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
     </section>
 </main>
 <footer>
-<span>Video Speaker Studio · Open-source project · MIT License · v0.2.0</span>
+<span>Video Speaker Studio · Open-source project · MIT License · v0.3.0</span>
 <span>
 <a id="footerRepo" href="https://github.com/juvenileSunny/video-speaker-studio">Source &amp; issues</a> · <a id="footerRelease" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Releases</a>
 </span>

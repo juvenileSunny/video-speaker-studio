@@ -1,6 +1,18 @@
 # Video Speaker Studio — optional Docker CPU edition
 
-This is an experimental additional way to run the same application. The existing Windows setup, source code, requirements, releases and workspace remain unchanged. Docker runs local inference, not a hosted service. First supported target to test: Linux/amd64 on Windows (Docker Desktop with Linux containers) or Linux. Apple Silicon emulation/native ARM and GPU inference are not validated.
+This is an optional CPU-only way to run the same application. The existing Windows setup, source code, requirements, releases and workspace remain unchanged. Docker runs local inference, not a hosted service. First supported target to test: Linux/amd64 on Windows (Docker Desktop with Linux containers) or Linux. Apple Silicon emulation/native ARM and GPU inference are not validated.
+
+<!-- vss-public-quickstart -->
+### Optional Docker CPU edition
+
+1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/) in Linux container mode.
+2. [Download the Docker launcher ZIP](https://juvenilesunny.github.io/video-speaker-studio/docker-launcher.zip) and extract all files into one folder.
+3. Double-click `run_docker_public.bat`. Open http://127.0.0.1:5051 and choose CPU.
+4. Stop with `stop_docker.bat`; update with `update_docker.bat`.
+
+No host Python or FFmpeg installation is required. The first launch pulls the published CPU image; the first transcription downloads AI models. This edition targets Linux/amd64, including Windows x86-64 with Docker Desktop. GPU and native ARM images are not provided. The original Windows setup remains available at port 5050. Docker has separate persistent workspace and model-cache volumes: do not remove them or use `docker compose down -v`.
+
+See [Docker documentation](DOCKER.md) and the [illustrated user guide](https://juvenilesunny.github.io/video-speaker-studio/user-guide.html).
 
 ## 1. Maintainer: build and try locally
 
@@ -67,4 +79,4 @@ The same Docker volumes are retained. Back them up before updates. Stop via `sto
 - If build fails, copy the terminal output. If the app fails to start, use `docker compose logs vss` (or add `-f compose.public.yaml` before `logs` for the public variant).
 - CPU edition only: do not choose NVIDIA GPU. The image uses the existing model dependencies plus Docker-only constraints for compatible CPU PyTorch/TorchAudio and diarize 0.1.2. The full transitive dependency set is not yet locked; after testing, record resolved versions before a production release.
 - The container runs as an unprivileged user, with a loopback-only published port. The app is still single-user and has no multi-user authentication. Do not expose it to the Internet.
-- These files have been prepared for testing; Docker is unavailable in the authoring environment. No container has been built or published there. The first real Docker build and model inference are the remaining verification steps.
+- Local CPU transcription with the Medium model was tested. Verify anonymous image pull and launcher operation before announcing a release.
