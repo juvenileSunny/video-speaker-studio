@@ -1,0 +1,12 @@
+# Deny by default: do not send workspaces, videos, secrets, .git or .venv.
+**
+!Dockerfile
+!requirements.txt
+!app.py
+!speaker_model_recovery.py
+!transcript_utils.py
+!docker/
+docker/**
+!docker/constraints-cpu.txt
+!static/
+!static/**

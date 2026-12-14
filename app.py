@@ -107,7 +107,16 @@ def detect_local_speakers(wav_file: Path, min_speakers=None, max_speakers=None):
             kwargs["min_speakers"] = minimum
         if maximum is not None:
             kwargs["max_speakers"] = maximum
-    output = diarize(str(wav_file), **kwargs)
+    if os.environ.get("VSS_DOCKER_MODEL_RECOVERY") == "1":
+        from onnxruntime.capi.onnxruntime_pybind11_state import InvalidProtobuf
+        from speaker_model_recovery import run_with_model_recovery
+        output = run_with_model_recovery(
+            lambda: diarize(str(wav_file), **kwargs),
+            Path.home() / ".wespeaker" / "en" / "model.onnx",
+            (InvalidProtobuf,),
+        )
+    else:
+        output = diarize(str(wav_file), **kwargs)
     turns = []
     for segment in output.segments:
         start, end = float(segment.start), float(segment.end)

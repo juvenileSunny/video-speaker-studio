@@ -1,0 +1,47 @@
+name: Docker CPU build and optional publish
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish tested image to GHCR (only after local AI testing)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CPU image
+        run: docker build --platform linux/amd64 -t vss-test .
+      - name: Check imports and FFmpeg
+        run: |
+          docker run --rm vss-test python -c "import app, flask, faster_whisper, diarize, onnxruntime, torch, torchaudio; assert torch.version.cuda is None"
+          docker run --rm vss-test ffprobe -version
+      - name: Run existing application tests in the container
+        run: |
+          docker run --rm --mount type=bind,src="$GITHUB_WORKSPACE/tests",dst=/app/tests,readonly vss-test python -m unittest discover -s /app/tests -v
+      - name: HTTP and metadata smoke test
+        run: |
+          docker run -d --name vss-test-server --init -p 127.0.0.1:5051:5050 -v vss-ci-workspace:/app/workspace -v vss-ci-models:/model-cache vss-test
+          trap 'docker logs vss-test-server; docker rm -f vss-test-server; docker volume rm vss-ci-workspace vss-ci-models' EXIT
+          curl --fail --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:5051/ -o /tmp/vss.html
+          grep -q 'Video Speaker Studio' /tmp/vss.html
+          docker exec -i vss-test-server python - < docker/smoke_http.py
+          docker restart vss-test-server
+          curl --fail --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:5051/ -o /tmp/vss.html
+          docker exec vss-test-server python -c "from pathlib import Path; assert any(Path('/app/workspace').glob('*/project.json'))"
+      - name: Publish verified build to GitHub Container Registry
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag vss-test "$IMAGE:cpu-${GITHUB_SHA}"
+          docker tag vss-test "$IMAGE:cpu-latest"
+          docker push "$IMAGE:cpu-${GITHUB_SHA}"
+          docker push "$IMAGE:cpu-latest"

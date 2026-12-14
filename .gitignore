@@ -47,3 +47,6 @@ build/
 dist/
 *.zip
 *.log
+
+# Temporary update patches
+*.patch

@@ -90,7 +90,7 @@
           <label>Transcript format<select id="format"><option value="csv">CSV — Excel / pandas</option><option value="json">JSON — structured</option><option value="jsonl">JSONL — one row per line</option><option value="tsv">TSV</option><option value="txt">TXT — readable transcript</option><option value="srt">SRT — video captions</option><option value="vtt">VTT — web captions</option></select></label>
           <fieldset class="timestamp-box"><legend>Include timestamps</legend>
             <label class="toggle"><input id="includeVideoTime" type="checkbox" checked /><span>Video time (00:01:20.500)</span></label>
-            <label class="toggle"><input id="includeUnixTime" type="checkbox" /><span>Unix milliseconds</span></label>
+            <label class="toggle"><input id="includeUnixTime" type="checkbox" checked autocomplete="off" /><span>Unix milliseconds</span></label>
             <small class="help">Check either one or both. Unix time needs the recording start time below.</small>
           </fieldset>
           <label>Detail level<select id="granularity"><option value="segments">Speaker turns / phrases</option><option value="words">Individual words (original alignment)</option></select></label>

@@ -1,0 +1,20 @@
+name: vss-docker
+services:
+  vss:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: video-speaker-studio:cpu-local
+    platform: linux/amd64
+    ports:
+      - "127.0.0.1:5051:5050"
+    volumes:
+      - workspace:/app/workspace
+      - models:/model-cache
+    init: true
+    stop_grace_period: 30s
+volumes:
+  workspace:
+    name: vss-docker_workspace
+  models:
+    name: vss-docker_models

@@ -1,0 +1,18 @@
+# Only usable after the maintainer publishes a public CPU image to GHCR.
+name: vss-docker
+services:
+  vss:
+    image: ghcr.io/juvenilesunny/video-speaker-studio:cpu-latest
+    platform: linux/amd64
+    ports:
+      - "127.0.0.1:5051:5050"
+    volumes:
+      - workspace:/app/workspace
+      - models:/model-cache
+    init: true
+    stop_grace_period: 30s
+volumes:
+  workspace:
+    name: vss-docker_workspace
+  models:
+    name: vss-docker_models
