@@ -40,10 +40,11 @@ case "${1:-start}" in
       models=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/model-cache"}}{{.Name}}{{end}}{{end}}' vss)
       [ "$work" = vss-workspace ] && [ "$models" = vss-model-cache ] || fail 'Existing vss has custom storage. Update manually after backup.'
       docker container inspect vss-before-update >/dev/null 2>&1 && fail 'vss-before-update exists. Review it before retrying.'
-      docker pull --platform linux/amd64 "$IMAGE"
+      case "$(uname -m)" in arm64|aarch64) arch=arm64;; x86_64|amd64) arch=amd64;; *) fail "Unsupported architecture";; esac
+      docker pull --platform "linux/$arch" "$IMAGE"
       docker stop vss
       docker rename vss vss-before-update
-      if docker run -d --name vss --platform linux/amd64 --init -p 127.0.0.1:5051:5050 -v vss-workspace:/app/workspace -v vss-model-cache:/model-cache "$IMAGE" && wait_direct; then
+      if docker run -d --name vss --platform "linux/$arch" --init -p 127.0.0.1:5051:5050 -v vss-workspace:/app/workspace -v vss-model-cache:/model-cache "$IMAGE" && wait_direct; then
         docker rm vss-before-update
       else
         docker rm -f vss >/dev/null 2>&1 || true

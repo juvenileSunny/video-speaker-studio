@@ -1,6 +1,6 @@
 # Video Speaker Studio — optional Docker CPU edition
 
-This is an optional CPU-only way to run the same application. The existing Windows setup, source code, requirements, releases and workspace remain unchanged. Docker runs local inference, not a hosted service. First supported target to test: Linux/amd64 on Windows (Docker Desktop with Linux containers) or Linux. Apple Silicon emulation/native ARM and GPU inference are not validated.
+This is an optional CPU-only way to run the same application. The existing Windows setup, source code, requirements, releases and workspace remain unchanged. Docker runs local inference, not a hosted service. The v0.4.0 CPU image includes Linux AMD64 and ARM64; Docker selects the native architecture. Native ARM64 has automated Linux validation; full speaker diarization and physical Mac validation remain pending. Docker GPU acceleration is not provided.
 
 <!-- vss-public-quickstart -->
 ### Optional Docker CPU edition
@@ -11,7 +11,7 @@ This is an optional CPU-only way to run the same application. The existing Windo
 3. **Windows:** double-click `run_docker_public.bat`. **macOS:** double-click `start_mac.command`, or run `bash vss.sh start` from the extracted folder. **Linux:** run `bash vss.sh start` from that folder (Docker Engine with Compose v2 also works).
 4. Open http://127.0.0.1:5051 and choose CPU and Tiny for the first test. On Windows use `stop_docker.bat` / `update_docker.bat`; on Mac use `stop_mac.command` / `update_mac.command`; on Linux use `bash vss.sh stop` / `bash vss.sh update`. After setup you can also start and stop from Docker Desktop.
 
-No host Python or FFmpeg installation is required. The first launch pulls the published CPU image; the first transcription downloads AI models. The current image is Linux/amd64. Intel Macs and x86-64 Linux can use this architecture; Apple Silicon requires emulation and full inference compatibility is not validated. Native ARM64 and GPU images are not yet provided. The original Windows setup remains available at port 5050. Docker has separate persistent workspace and model-cache volumes: do not remove them or use `docker compose down -v`.
+No host Python or FFmpeg installation is required. The first launch pulls the published CPU image; the first transcription downloads AI models. The v0.4.0 CPU image includes Linux AMD64 and ARM64; Docker selects the native architecture. Native ARM64 has automated Linux validation; full speaker diarization and physical Mac validation remain pending. Docker GPU acceleration is not provided. The original Windows setup remains available at port 5050. Docker has separate persistent workspace and model-cache volumes: do not remove them or use `docker compose down -v`.
 
 See [Docker documentation](DOCKER.md) and the [illustrated user guide](https://juvenilesunny.github.io/video-speaker-studio/user-guide.html).
 
@@ -51,11 +51,11 @@ See [Docker documentation](DOCKER.md) and the [illustrated user guide](https://j
 - Optional: to use a copy of native projects in Docker, stop both apps, make a backup first and copy only the desired project directories into the Docker volume. The safe default is to keep the workspaces separate. No automatic migration is performed.
 - Existing GitHub Pages and Windows installer are not modified by the Docker package. The Docker build context is allowlisted: app source, dependency list and `static/` assets only (plus the Docker-specific constraint file). Do not store private files under `static/`.
 
-## 3. Optional automated build and publishing
+## 3. Automated build and publishing
 
-After local testing, commit the new files. The workflow `.github/workflows/docker-image.yml` is manually triggered from GitHub Actions. First run it with **publish unchecked**: it builds the Linux/amd64 CPU image, verifies imports and FFprobe, runs existing Python tests inside the image, and checks HTTP upload/metadata/export and persistence. This does not exercise actual speech inference; perform the manual clip test before publishing.
+Run **Docker multi-architecture CPU release** in GitHub Actions with mode `candidate`. Both architectures are built and tested on native runners, then combined under a unique candidate tag. Test that image on real hardware. Run the workflow again with mode `promote` and the candidate tag from the summary, on the same main commit. This saves a rollback tag and publishes `cpu-latest` and `cpu-0.4.0` from the tested manifest without rebuilding.
 
-When local and CI tests succeed, rerun with **publish checked**. It pushes `cpu-latest` and `cpu-<commit SHA>` to GHCR. Make the package public in GitHub package settings, then test an anonymous pull and the public launcher on another computer. Do not tag a new native release until you choose to do so. Existing release workflow is untouched.
+Do not use an older AMD64-only publishing workflow to overwrite the unified tag.
 
 ## 4. End users (only after the public image is available)
 

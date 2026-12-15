@@ -54,7 +54,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <em>Follow every voice.</em>
 </h1>
 <p class="lead">A local workspace for reviewing recorded conversations. Generate a transcript, check it against the video, correct words and speaker labels, and export reviewed data for communication research.</p>
-        <p class="micro"><strong>New in v0.3.0:</strong> optional Docker CPU installation, automatic speaker model recovery in Docker, and default Unix timestamp selection.</p>
+        <p class="micro"><strong>New in v0.4.0:</strong> native AMD64 and ARM64 Docker images, cross-platform launchers and automatic architecture selection. Native ARM64 physical Mac testing is pending.</p>
 <div class="buttons">
 <a class="btn" id="downloadLink" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Standard Windows ↗</a>
 <a class="btn ghost" href="docker-launcher.zip" download>Download Docker launcher</a>
@@ -242,7 +242,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 <p>Install and start <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> (Linux users can use Docker Engine with Compose v2). <a href="docker-launcher.zip" download>Download the cross-platform launcher ZIP</a> and extract all files.</p>
 <p><strong>Windows:</strong> double-click <code>run_docker_public.bat</code>. <strong>macOS:</strong> double-click <code>start_mac.command</code>, or run <code>bash vss.sh start</code> in Terminal from the extracted folder. <strong>Linux:</strong> run <code>bash vss.sh start</code> from that folder.</p>
 <p>Open <code>http://127.0.0.1:5051</code>. Choose CPU and Tiny, then upload a short clip. Models and recordings persist in Docker volumes. The first run downloads the image and AI models. After setup, start and stop from Docker Desktop or use the included scripts.</p>
-<p>The current image is Linux/amd64. Intel Macs and x86-64 Linux can use this architecture; Apple Silicon requires emulation and full inference compatibility is not validated. Native ARM64 and GPU images are not yet provided. If Finder blocks a script, use the Terminal command above. See <a href="docker-install.html">cross-platform instructions and troubleshooting</a>.</p>
+<p>The v0.4.0 CPU image includes Linux AMD64 and ARM64; Docker selects the native architecture. Native ARM64 has automated Linux validation; full speaker diarization and physical Mac validation remain pending. Docker GPU acceleration is not provided. If Finder blocks a script, use the Terminal command above. See <a href="docker-install.html">cross-platform instructions and troubleshooting</a>.</p>
 <strong>Option B — Standard Windows (original method)</strong>
 </div>
 <div class="trial-steps">
@@ -425,7 +425,7 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
     </section>
 </main>
 <footer>
-<span>Video Speaker Studio · Open-source project · MIT License · v0.3.0</span>
+<span>Video Speaker Studio · Open-source project · MIT License · v0.4.0</span>
 <span>
 <a id="footerRepo" href="https://github.com/juvenileSunny/video-speaker-studio">Source &amp; issues</a> · <a id="footerRelease" href="https://github.com/juvenileSunny/video-speaker-studio/releases/latest">Releases</a>
 </span>

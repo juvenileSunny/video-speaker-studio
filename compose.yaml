@@ -5,7 +5,6 @@ services:
       context: .
       dockerfile: Dockerfile
     image: video-speaker-studio:cpu-local
-    platform: linux/amd64
     ports:
       - "127.0.0.1:5051:5050"
     volumes:

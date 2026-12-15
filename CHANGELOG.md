@@ -2,6 +2,17 @@
 
 This project uses [Semantic Versioning](https://semver.org/). Minor releases during initial 0.x development may change interfaces.
 
+## [0.4.0] — 2026-12-15
+
+### Added
+- Unified AMD64 and ARM64 CPU image with native build and test jobs, a candidate manifest and explicit promotion to `cpu-latest`.
+- Windows, macOS and Linux launch, stop and update scripts with native architecture selection.
+- Updated installation instructions and illustrated guides.
+
+### Compatibility
+- Standard Windows installation remains unchanged. Existing Compose and direct-run Docker volume names are preserved; back up projects before updating.
+- CPU only in Docker. Native ARM64 has automated Linux tests; physical Mac and full speaker diarization validation remain pending.
+
 ## [0.3.0] — 2026-12-14
 
 ### Added
