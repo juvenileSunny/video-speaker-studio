@@ -1,51 +1,123 @@
-name: Docker CPU build and optional publish
+name: Docker multi-architecture CPU release
 on:
   workflow_dispatch:
     inputs:
-      publish:
-        description: Publish tested image to GHCR (only after local AI testing)
-        type: boolean
-        default: false
+      mode:
+        description: Build/test candidate or promote an already tested candidate
+        type: choice
+        options: [candidate, promote]
+        default: candidate
+      candidate_tag:
+        description: For promote only - exact candidate tag from successful run summary
+        type: string
+        required: false
 permissions:
   contents: read
   packages: write
+concurrency:
+  group: vss-cpu-release
+  cancel-in-progress: false
 jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  build:
+    if: inputs.mode == 'candidate'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            machine: x86_64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            machine: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      ARCH: ${{ matrix.arch }}
+      MACHINE: ${{ matrix.machine }}
     steps:
       - uses: actions/checkout@v6
-      - name: Build CPU image
-        run: docker build --platform linux/amd64 -t vss-test .
-      - name: Check imports and FFmpeg
+      - name: Build native image
         run: |
-          docker run --rm vss-test python -c "import app, flask, faster_whisper, diarize, onnxruntime, torch, torchaudio; assert torch.version.cuda is None"
+          test "$(cat VERSION | tr -d '\r\n')" = 0.4.0
+          docker build --platform "linux/$ARCH" --label "org.opencontainers.image.revision=$GITHUB_SHA" --label org.opencontainers.image.version=0.4.0 -t vss-test .
+      - name: Check CPU dependencies and architecture
+        run: |
+          docker run --rm -e EXPECTED_MACHINE="$MACHINE" vss-test python -c "import os, platform, app, torch, torchaudio, ctranslate2, faster_whisper, diarize, wespeakerruntime, onnxruntime; assert platform.machine() == os.environ['EXPECTED_MACHINE']; assert app.VERSION == '0.4.0'; assert torch.version.cuda is None; print(ctranslate2.get_supported_compute_types('cpu'))"
           docker run --rm vss-test ffprobe -version
-      - name: Run existing application tests in the container
+      - name: Run application tests
         run: |
-          docker run --rm \
-            --mount type=bind,src="$GITHUB_WORKSPACE/tests",dst=/app/tests,readonly \
-            --mount type=bind,src="$GITHUB_WORKSPACE/scripts",dst=/app/scripts,readonly \
-            -e PYTHONPATH=/app:/app/scripts \
-            vss-test python -m unittest discover -s /app/tests -v
-      - name: HTTP and metadata smoke test
+          docker run --rm -e PYTHONPATH=/app --mount type=bind,src="$GITHUB_WORKSPACE/tests",dst=/app/tests,readonly --mount type=bind,src="$GITHUB_WORKSPACE/scripts",dst=/app/scripts,readonly vss-test python -m unittest discover -s /app/tests -v
+      - name: HTTP, metadata, export and persistence test
         run: |
           docker run -d --name vss-test-server --init -p 127.0.0.1:5051:5050 -v vss-ci-workspace:/app/workspace -v vss-ci-models:/model-cache vss-test
-          trap 'docker inspect --format="{{json .State}}" vss-test-server; docker logs vss-test-server; docker rm -f vss-test-server; docker volume rm vss-ci-workspace vss-ci-models' EXIT
-          curl --fail --show-error --retry 30 --retry-all-errors --retry-delay 2 --connect-timeout 3 --max-time 5 http://127.0.0.1:5051/ -o /tmp/vss.html
+          trap 'docker logs vss-test-server; docker rm -f vss-test-server' EXIT
+          curl --fail --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:5051/ -o /tmp/vss.html
           grep -q 'Video Speaker Studio' /tmp/vss.html
           docker exec -i vss-test-server python - < docker/smoke_http.py
           docker restart vss-test-server
-          curl --fail --show-error --retry 30 --retry-all-errors --retry-delay 2 --connect-timeout 3 --max-time 5 http://127.0.0.1:5051/ -o /tmp/vss.html
+          curl --fail --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:5051/ -o /tmp/vss.html
           docker exec vss-test-server python -c "from pathlib import Path; assert any(Path('/app/workspace').glob('*/project.json'))"
-      - name: Publish verified build to GitHub Container Registry
-        if: ${{ inputs.publish }}
+      - name: Tiny Whisper CPU inference and speaker model initialization
+        run: |
+          docker run --rm vss-test python -c "import numpy as np; from faster_whisper import WhisperModel; m=WhisperModel('tiny', device='cpu', compute_type='int8'); segments,info=m.transcribe(np.zeros(32000,dtype=np.float32), language='en', vad_filter=False); print(list(segments))"
+          docker run --rm vss-test python -c "from wespeakerruntime import Speaker; s=Speaker(lang='en'); print('Speaker model initialized', type(s).__name__)"
+      - name: Publish tested architecture under a unique run tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          TAG="cpu-part-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${ARCH}"
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker tag vss-test "$IMAGE:cpu-${GITHUB_SHA}"
-          docker tag vss-test "$IMAGE:cpu-latest"
-          docker push "$IMAGE:cpu-${GITHUB_SHA}"
-          docker push "$IMAGE:cpu-latest"
+          docker tag vss-test "$IMAGE:$TAG"
+          docker push "$IMAGE:$TAG"
+  candidate:
+    if: inputs.mode == 'candidate'
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Assemble both tested platforms without touching cpu-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          SUFFIX="${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          TAG="cpu-candidate-$SUFFIX"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:$TAG" "$IMAGE:cpu-part-$SUFFIX-amd64" "$IMAGE:cpu-part-$SUFFIX-arm64"
+          docker buildx imagetools inspect --raw "$IMAGE:$TAG" | jq -e '[.manifests[] | select(.platform.os == "linux") | .platform.architecture] | sort == ["amd64","arm64"]'
+          docker buildx imagetools inspect "$IMAGE:$TAG"
+          echo "### Candidate tag (copy into promote input)" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`$TAG\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Test on real hardware before promoting. cpu-latest is unchanged." >> "$GITHUB_STEP_SUMMARY"
+  promote:
+    if: inputs.mode == 'promote'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate candidate, retain previous stable image, promote by digest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANDIDATE: ${{ inputs.candidate_tag }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(cat VERSION | tr -d '\r\n')" = 0.4.0
+          [[ "$CANDIDATE" =~ ^cpu-candidate-${GITHUB_SHA}-[0-9]+-[0-9]+$ ]] || { echo 'Candidate must be from the current main commit.'; exit 1; }
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          digest() { docker buildx imagetools inspect "$1" | awk '$1=="Digest:" {print $2; exit}'; }
+          TARGET=$(digest "$IMAGE:$CANDIDATE")
+          [[ "$TARGET" =~ ^sha256:[0-9a-f]{64}$ ]]
+          docker buildx imagetools inspect --raw "$IMAGE@$TARGET" | jq -e '[.manifests[] | select(.platform.os == "linux") | .platform.architecture] | sort == ["amd64","arm64"]'
+          for ARCH in amd64 arm64; do
+            CHILD=$(docker buildx imagetools inspect --raw "$IMAGE@$TARGET" | jq -er --arg arch "$ARCH" '.manifests[] | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest')
+            docker buildx imagetools inspect "$IMAGE@$CHILD" --format '{{json .Image}}' | jq -e --arg sha "$GITHUB_SHA" '.config.Labels["org.opencontainers.image.revision"] == $sha and .config.Labels["org.opencontainers.image.version"] == "0.4.0"'
+          done
+          PREVIOUS=$(digest "$IMAGE:cpu-latest")
+          [[ "$PREVIOUS" =~ ^sha256:[0-9a-f]{64}$ ]]
+          BACKUP="cpu-before-040-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker buildx imagetools create --prefer-index=false -t "$IMAGE:$BACKUP" "$IMAGE@$PREVIOUS"
+          docker buildx imagetools create -t "$IMAGE:cpu-0.4.0" -t "$IMAGE:cpu-latest" "$IMAGE@$TARGET"
+          test "$(digest "$IMAGE:cpu-latest")" = "$TARGET"
+          test "$(digest "$IMAGE:cpu-0.4.0")" = "$TARGET"
+          echo "Promoted $TARGET; rollback tag: $BACKUP ($PREVIOUS)" >> "$GITHUB_STEP_SUMMARY"
