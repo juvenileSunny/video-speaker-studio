@@ -1,8 +1,14 @@
 name: Experimental ARM64 Docker compatibility test
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested ARM64 candidate to GHCR
+        type: boolean
+        default: false
 permissions:
   contents: read
+  packages: write
 jobs:
   arm64-test:
     runs-on: ubuntu-24.04-arm
@@ -28,3 +34,14 @@ jobs:
       - name: Tiny Whisper CPU initialization and inference
         run: |
           docker run --rm vss-arm-test python -c "import numpy as np; from faster_whisper import WhisperModel; m=WhisperModel('tiny', device='cpu', compute_type='int8'); segments,info=m.transcribe(np.zeros(32000,dtype=np.float32), language='en', vad_filter=False); print(list(segments))"
+      - name: Publish tested ARM64 candidate (does not change cpu-latest)
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag vss-arm-test "$IMAGE:cpu-arm64-${GITHUB_SHA}"
+          docker tag vss-arm-test "$IMAGE:cpu-arm64-test"
+          docker push "$IMAGE:cpu-arm64-${GITHUB_SHA}"
+          docker push "$IMAGE:cpu-arm64-test"
