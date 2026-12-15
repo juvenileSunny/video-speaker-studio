@@ -238,7 +238,11 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex-shri
 </div>
       <div id="docker-install" class="trial-note">
 <strong>Option A — Docker CPU (no manual Python or FFmpeg)</strong>
-<p>Install and start <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> in Linux container mode. <a href="docker-launcher.zip" download>Download the launcher ZIP</a>, extract it, and double-click <code>run_docker_public.bat</code>. Open <code>http://127.0.0.1:5051</code>, select CPU, and upload a short clip. The first run downloads the image and AI models. Projects and models persist in separate Docker volumes. GPU and native ARM support are not included.</p>
+<!-- vss-crossplatform-launcher -->
+<p>Install and start <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> (Linux users can use Docker Engine with Compose v2). <a href="docker-launcher.zip" download>Download the cross-platform launcher ZIP</a> and extract all files.</p>
+<p><strong>Windows:</strong> double-click <code>run_docker_public.bat</code>. <strong>macOS:</strong> double-click <code>start_mac.command</code>, or run <code>bash vss.sh start</code> in Terminal from the extracted folder. <strong>Linux:</strong> run <code>bash vss.sh start</code> from that folder.</p>
+<p>Open <code>http://127.0.0.1:5051</code>. Choose CPU and Tiny, then upload a short clip. Models and recordings persist in Docker volumes. The first run downloads the image and AI models. After setup, start and stop from Docker Desktop or use the included scripts.</p>
+<p>The current image is Linux/amd64. Intel Macs and x86-64 Linux can use this architecture; Apple Silicon requires emulation and full inference compatibility is not validated. Native ARM64 and GPU images are not yet provided. If Finder blocks a script, use the Terminal command above. See <a href="docker-install.html">cross-platform instructions and troubleshooting</a>.</p>
 <strong>Option B — Standard Windows (original method)</strong>
 </div>
 <div class="trial-steps">

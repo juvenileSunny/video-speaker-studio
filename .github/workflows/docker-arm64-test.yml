@@ -1,0 +1,30 @@
+name: Experimental ARM64 Docker compatibility test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arm64-test:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build native ARM64 image (no publication)
+        run: docker build --platform linux/arm64 -t vss-arm-test .
+      - name: Check CPU inference dependencies and architecture
+        run: |
+          docker run --rm vss-arm-test python -c "import platform, app, torch, torchaudio, ctranslate2, faster_whisper, diarize, wespeakerruntime, onnxruntime; assert platform.machine() == 'aarch64'; assert torch.version.cuda is None; print(ctranslate2.get_supported_compute_types('cpu'))"
+          docker run --rm vss-arm-test ffprobe -version
+      - name: Run application unit tests
+        run: |
+          docker run --rm -e PYTHONPATH=/app --mount type=bind,src="$GITHUB_WORKSPACE/tests",dst=/app/tests,readonly --mount type=bind,src="$GITHUB_WORKSPACE/scripts",dst=/app/scripts,readonly vss-arm-test python -m unittest discover -s /app/tests -v
+      - name: HTTP smoke test
+        run: |
+          docker run -d --name vss-arm-server --init -p 127.0.0.1:5051:5050 vss-arm-test
+          trap 'docker logs vss-arm-server; docker rm -f vss-arm-server' EXIT
+          curl --fail --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:5051/ -o /tmp/vss.html
+          grep -q 'Video Speaker Studio' /tmp/vss.html
+          docker exec -i vss-arm-server python - < docker/smoke_http.py
+      - name: Tiny Whisper CPU initialization and inference
+        run: |
+          docker run --rm vss-arm-test python -c "import numpy as np; from faster_whisper import WhisperModel; m=WhisperModel('tiny', device='cpu', compute_type='int8'); segments,info=m.transcribe(np.zeros(32000,dtype=np.float32), language='en', vad_filter=False); print(list(segments))"

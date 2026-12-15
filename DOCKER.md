@@ -7,10 +7,11 @@ This is an optional CPU-only way to run the same application. The existing Windo
 
 1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/) in Linux container mode.
 2. [Download the Docker launcher ZIP](https://juvenilesunny.github.io/video-speaker-studio/docker-launcher.zip) and extract all files into one folder.
-3. Double-click `run_docker_public.bat`. Open http://127.0.0.1:5051 and choose CPU.
-4. Stop with `stop_docker.bat`; update with `update_docker.bat`.
+<!-- vss-crossplatform-launcher -->
+3. **Windows:** double-click `run_docker_public.bat`. **macOS:** double-click `start_mac.command`, or run `bash vss.sh start` from the extracted folder. **Linux:** run `bash vss.sh start` from that folder (Docker Engine with Compose v2 also works).
+4. Open http://127.0.0.1:5051 and choose CPU and Tiny for the first test. On Windows use `stop_docker.bat` / `update_docker.bat`; on Mac use `stop_mac.command` / `update_mac.command`; on Linux use `bash vss.sh stop` / `bash vss.sh update`. After setup you can also start and stop from Docker Desktop.
 
-No host Python or FFmpeg installation is required. The first launch pulls the published CPU image; the first transcription downloads AI models. This edition targets Linux/amd64, including Windows x86-64 with Docker Desktop. GPU and native ARM images are not provided. The original Windows setup remains available at port 5050. Docker has separate persistent workspace and model-cache volumes: do not remove them or use `docker compose down -v`.
+No host Python or FFmpeg installation is required. The first launch pulls the published CPU image; the first transcription downloads AI models. The current image is Linux/amd64. Intel Macs and x86-64 Linux can use this architecture; Apple Silicon requires emulation and full inference compatibility is not validated. Native ARM64 and GPU images are not yet provided. The original Windows setup remains available at port 5050. Docker has separate persistent workspace and model-cache volumes: do not remove them or use `docker compose down -v`.
 
 See [Docker documentation](DOCKER.md) and the [illustrated user guide](https://juvenilesunny.github.io/video-speaker-studio/user-guide.html).
 
