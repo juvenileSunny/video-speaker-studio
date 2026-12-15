@@ -1,5 +1,5 @@
 # Container only. The Windows installation still uses requirements.txt alone.
 torch==2.8.0+cpu
-torchaudio==2.8.0+cpu
+torchaudio==2.8.0
 diarize==0.1.2
 onnxruntime>=1.14,<2

@@ -12,7 +12,7 @@ COPY requirements.txt ./
 COPY docker/constraints-cpu.txt /tmp/constraints-cpu.txt
 # Install the CPU builds first; do not change the native Windows requirements.
 RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
-    'torch==2.8.0+cpu' 'torchaudio==2.8.0+cpu' \
+    'torch==2.8.0+cpu' 'torchaudio==2.8.0' \
     && python -m pip install --no-cache-dir -c /tmp/constraints-cpu.txt -r requirements.txt \
     && python -m pip check \
     && python -c 'import torch, torchaudio, flask, faster_whisper, diarize, onnxruntime; assert torch.version.cuda is None'
